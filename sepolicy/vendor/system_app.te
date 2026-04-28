@@ -1,0 +1,2 @@
+# Bypass charging QS tile (LenovoParts)
+allow system_app vendor_sysfs_battery_supply:dir search;

@@ -1,3 +1,5 @@
 allow system_app proc_pen:file rw_file_perms;
+# Bypass charging QS tile (LenovoParts)
+allow system_app sysfs_battery_maintenance:file rw_file_perms;
 # Memory stats reported through Settings / battery stats
 allow system_app sysfs_zram:file r_file_perms;
