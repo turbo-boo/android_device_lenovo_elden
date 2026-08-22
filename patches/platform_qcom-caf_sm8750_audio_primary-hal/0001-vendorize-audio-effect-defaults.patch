@@ -1,0 +1,17 @@
+diff --git a/hal/effects/Android.bp b/hal/effects/Android.bp
+index aaaca52bd051db66c59d405541c16d521854e44b..5e8e8ac0ff2c8a9ba6210989262b5dfddaf748d6 100644
+--- a/hal/effects/Android.bp
++++ b/hal/effects/Android.bp
+@@ -1,10 +1,11 @@
+ cc_defaults {
+     name: "aidlaudioeffectserviceqti_defaults",
++    vendor: true,
++
+     defaults: [
+         "latest_android_hardware_audio_effect_ndk_shared",
+         "latest_android_media_audio_common_types_ndk_shared",
+     ],
+-    vendor: true,
+ 
+     shared_libs: [
+         "libaudioaidlcommon",
