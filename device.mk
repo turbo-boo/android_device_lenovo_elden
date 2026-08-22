@@ -66,6 +66,22 @@ PRODUCT_PACKAGES += \
     libsoundtriggerhal.qti
 
 PRODUCT_PACKAGES += \
+    android.hardware.audio.common-V3-ndk \
+    android.hardware.audio.core-V2-ndk \
+    android.hardware.audio.core.sounddose-V1-ndk \
+    android.hardware.audio.core.sounddose-V1-ndk.vendor \
+    android.hardware.audio.core.sounddose-V2-ndk \
+    libalsautilsv2.vendor \
+    libtinyalsav2.vendor \
+    libaudio_aidl_conversion_common_ndk.vendor \
+    libmediautils_vendor.vendor \
+    android.hardware.audio.effect-V2-ndk \
+    android.hardware.bluetooth.audio-V4-ndk \
+    android.hardware.common-V2-ndk \
+    android.hardware.common.fmq-V1-ndk \
+    android.hardware.thermal@1.0.vendor \
+    libmemunreachable.vendor \
+    android.media.audio.common.types-V3-ndk \
     libagm_compress_plugin \
     libagm_mixer_plugin \
     libagm_pcm_plugin \
@@ -84,6 +100,7 @@ PRODUCT_PACKAGES += \
     libdynamicsprocessingaidl \
     libeffectproxy \
     libhfp_pal \
+    libvibratorutils.vendor \
     libfmpal \
     libloudnessenhanceraidl \
     libpalclient \
@@ -98,10 +115,14 @@ AUDIO_HAL_DIR := hardware/qcom-caf/sm8750/audio/primary-hal
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/audio_policy_configuration.xml \
-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/audio_policy_configuration.xml \
 	$(AUDIO_HAL_DIR)/configs/sun/quasar_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/quasar_config.xml \
 	$(AUDIO_HAL_DIR)/configs/sun/vendor_audio_interfaces.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/vendor_audio_interfaces.xml
+
+# Physical partition mount points
+PRODUCT_PACKAGES += \
+    vendor_firmware_mnt_mountpoint \
+    vendor_dsp_mountpoint \
+    vendor_bt_firmware_mountpoint
 
 PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.audio.low_latency.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.low_latency.xml \
@@ -110,7 +131,6 @@ PRODUCT_COPY_FILES += \
 
 # Bluetooth
 PRODUCT_PACKAGES += \
-    audio.bluetooth.default \
     lib_bt_bundle \
     lib_bt_aptx \
     lib_bt_ble
@@ -144,18 +164,16 @@ PRODUCT_PACKAGES += \
 
 # GPS
 PRODUCT_COPY_FILES += \
-	frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xm
+	frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml
 
 # Graphics
 PRODUCT_PACKAGES += \
+    android.hardware.graphics.composer3-V3-ndk.vendor \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
     init.qti.display_boot.rc \
     init.qti.display_boot.sh \
     libgralloc.qti \
     mapper.qti \
-    libsdmcore \
-    libsdmdal \
-    libsdmutils \
     vendor.qti.hardware.display.allocator-service \
     vendor.qti.hardware.display.composer-service.rc \
     vendor.qti.hardware.display.composer-service.xml \
