@@ -4,3 +4,8 @@
 /vendor/bin/hw/vendor\.dolby\.media\.c2-service-vision                       u:object_r:mediacodec_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.vibrator_dual@1\.0-service             u:object_r:hal_vibrator_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch-service\.elden        u:object_r:hal_lineage_touch_default_exec:s0
+
+# com.android.se's data dir is mislabelled system_data_file because the
+# upstream seapp_contexts entry has no type= field. Relabel it so the
+# app_domain() grants apply instead of fighting the appdomain neverallows.
+/data/data/com\.android\.se(/.*)?          u:object_r:app_data_file:s0

@@ -1,5 +1,0 @@
-# com.android.se data dir ends up labeled system_data_file because the
-# upstream seapp_contexts entry has no type= field. Grant scoped access so
-# its ART cache stays usable.
-allow secure_element system_data_file:dir { read getattr lock search ioctl open write add_name remove_name };
-allow secure_element system_data_file:file { create open getattr setattr read write append map link rename unlink ioctl lock };
