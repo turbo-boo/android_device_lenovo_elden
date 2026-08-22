@@ -31,4 +31,7 @@
     </integer-array>
 
     <bool name="config_showNavigationBar">true</bool>
+
+    <!-- The touch controller implements the standard Android double-tap wake mode. -->
+    <bool name="config_supportDoubleTapWake">true</bool>
 </resources>

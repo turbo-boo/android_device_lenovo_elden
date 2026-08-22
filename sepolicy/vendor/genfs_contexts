@@ -1,0 +1,3 @@
+genfscon proc /gesture_control u:object_r:proc_gesture_control:s0
+genfscon proc /HighReportRate u:object_r:proc_high_report_rate:s0
+genfscon proc /report_threshold u:object_r:proc_report_threshold:s0
