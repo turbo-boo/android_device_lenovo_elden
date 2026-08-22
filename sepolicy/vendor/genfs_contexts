@@ -1,3 +1,6 @@
 genfscon proc /gesture_control u:object_r:proc_gesture_control:s0
 genfscon proc /HighReportRate u:object_r:proc_high_report_rate:s0
 genfscon proc /report_threshold u:object_r:proc_report_threshold:s0
+
+# USB-C (UCSI) power supply nodes exposed by pmic_glink, read by the health HAL
+genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply u:object_r:vendor_sysfs_usb_supply:s0

@@ -1,0 +1,2 @@
+# Access the USB-C (UCSI) power supply nodes exposed by pmic_glink
+allow hal_health_default vendor_sysfs_usb_supply:file r_file_perms;
