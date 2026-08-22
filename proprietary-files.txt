@@ -321,16 +321,20 @@ vendor/etc/models/acd/environment.eai
 vendor/etc/models/acd/event.eai
 vendor/etc/models/acd/music.eai
 vendor/etc/models/acd/speech.eai
-vendor/etc/vintf/manifest/audioeffectservice_qti.xml
-vendor/etc/vintf/manifest/manifest_audiocorehal_default.xml
-vendor/lib64/hw/libaudiocorehal.default.so
-vendor/lib64/hw/libaudiocorehal.qti.so
-vendor/lib64/hw/libaudioeffecthal.qti.so
+vendor/etc/vintf/manifest/bluetooth_audio.xml
+vendor/etc/vintf/manifest/manifest_audio_qti_services.xml
+vendor/lib64/hw/libaudiocorehal.default.so;DISABLE_DEPS
+vendor/lib64/hw/libaudiocorehal.qti.so;DISABLE_DEPS
+vendor/lib64/hw/libaudioeffecthal.qti.so;DISABLE_DEPS
 vendor/lib64/libadm.so
+vendor/lib64/libagmmixer.so
 vendor/lib64/libarmemlog.so
 vendor/lib64/libar-pal.so
 vendor/lib64/libaudio_log_utils.so
-vendor/lib64/libaudioplatformconverter.qti.so
+vendor/lib64/android.hardware.bluetooth.audio-impl.so;DISABLE_DEPS
+vendor/lib64/libaudioserviceexampleimpl.so;DISABLE_DEPS
+vendor/lib64/libaudioplatformconverter.qti.so;DISABLE_DEPS
+vendor/lib64/libbluetooth_audio_session_aidl.so;DISABLE_DEPS
 vendor/lib64/libcapiv2svacnnvendor.so
 vendor/lib64/libcapiv2svarnnvendor.so
 vendor/lib64/libcapiv2udk7vendor.so
@@ -345,10 +349,19 @@ vendor/lib64/libvui_dmgr.so
 # Audio ASR
 vendor/etc/ASR_binary/Whisper/libQnnHtpV79Skel.so
 vendor/etc/ASR_binary/Whisper/speech_float.eai
+vendor/etc/vintf/manifest/qasr_vintf.xml
+vendor/lib64/hw/audio/libQnnHtpV79Skel.so;MODULE_SUFFIX=-audio
+vendor/lib64/hw/audio/libQnnHtpV79Stub.so
+vendor/lib64/libhotword_intf.so
+vendor/lib64/libqasr.so
+vendor/lib64/vendor.qti.hardware.qasr-V2-ndk.so
 
 # Audio Config
+vendor/etc/HapticsPolicy.xml
+vendor/etc/Hapticsconfig.xml
 vendor/etc/usecaseKvManager.xml
 vendor/etc/audio/audio_module_config_primary.xml
+vendor/etc/audio/sku_sun/audio_policy_configuration.xml
 vendor/etc/audio/sku_sun/audio_effects.conf
 vendor/etc/audio/sku_sun/audio_effects_config_stub.xml
 vendor/etc/audio/sku_sun/audio_effects_config.xml
@@ -362,24 +375,35 @@ vendor/etc/audio/sku_sun/resourcemanager_sun_cdp.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_mtp.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_qrd_sku2.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_qrd.xml
+vendor/etc/audio/sku_sun_qssi/audio_policy_configuration.xml
 vendor/etc/card-defs.xml
 vendor/etc/mem_logger_config.xml
 vendor/etc/microphone_characteristics.xml
-vendor/etc/usecaseKvManager.xml
 
 # Audio FX modules
+vendor/lib64/soundfx/libaudiopreprocessing.so
+vendor/lib64/soundfx/libbundleaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libbundlewrapper.so
-vendor/lib64/soundfx/libdlbvolaidl.so
+vendor/lib64/soundfx/libdlbvolaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libdownmix.so
-vendor/lib64/soundfx/libswdapaidl.so
+vendor/lib64/soundfx/libdownmixaidl.so;DISABLE_DEPS
+vendor/lib64/soundfx/libdynamicsprocessingaidl.so;DISABLE_DEPS
+vendor/lib64/soundfx/libdynproc.so
+vendor/lib64/soundfx/libeffectproxy.so
+vendor/lib64/soundfx/libhapticgenerator.so;DISABLE_DEPS
+vendor/lib64/soundfx/libswdapaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libldnhncr.so
-vendor/lib64/soundfx/libqcompostprocbundle.so
-vendor/lib64/soundfx/libqcomvisualizer.so
-vendor/lib64/soundfx/libqcomvoiceprocessing.so
-vendor/lib64/soundfx/libvolumelistener.so
-vendor/lib64/soundfx/libquasar.so
-vendor/lib64/soundfx/libswgamedapaidl.so
+vendor/lib64/soundfx/libloudnessenhanceraidl.so;DISABLE_DEPS
+vendor/lib64/soundfx/libqcompostprocbundle.so;DISABLE_DEPS
+vendor/lib64/soundfx/libqcomvisualizer.so;DISABLE_DEPS
+vendor/lib64/soundfx/libqcomvoiceprocessing.so;DISABLE_DEPS
+vendor/lib64/soundfx/libvolumelistener.so;DISABLE_DEPS
+vendor/lib64/soundfx/libquasar.so;DISABLE_DEPS
+vendor/lib64/soundfx/libreverbaidl.so;DISABLE_DEPS
+vendor/lib64/soundfx/libreverbwrapper.so
+vendor/lib64/soundfx/libswgamedapaidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libvisualizer.so
+vendor/lib64/soundfx/libvisualizeraidl.so;DISABLE_DEPS
 
 # Bluetooth
 vendor/bin/hw/android.hardware.bluetooth@aidl-service-qti
@@ -1301,6 +1325,7 @@ vendor/etc/cne/wqeclient/VZW/VZW_profile6.xml
 vendor/etc/cne/wqeclient/VZW/VZW_profile7.xml
 vendor/etc/default-permissions/com.qualcomm.qti.cne.xml
 vendor/etc/init/cnd.rc
+vendor/etc/vintf/manifest/mwqem-saidl.xml
 vendor/lib64/libcne.so
 vendor/lib64/libcneapiclient.so
 vendor/lib64/libCneAppJni.so
@@ -1461,8 +1486,14 @@ vendor/lib64/libqdcm-algo.so
 vendor/lib64/libqdcm-json-mode-parser.so
 vendor/lib64/libqdcm-mode-parser.so
 vendor/lib64/libqdutils.so
+vendor/lib64/libsdmclient.so
+vendor/lib64/libsdmcore.so
+vendor/lib64/libsdmdal.so
+vendor/lib64/libsdmutils.so
 vendor/lib64/libsnapdragoncolor-manager.so
 vendor/lib64/libsnapdragoncolor-qdcm.so
+vendor/lib64/vendor.qti.hardware.display.composer3-V1-ndk.so;MODULE_SUFFIX=-vendor
+vendor/lib64/vendor.qti.hardware.display.allocator@4.0.so;MODULE_SUFFIX=-vendor
 vendor/lib64/vendor.qti.hardware.display.snapalloc-impl.so
 vendor/lib64/vendor.qti.hardware.qdutils_disp@1.0.so
 
@@ -1960,6 +1991,11 @@ vendor/lib64/libspukeymintdeviceutils.so
 vendor/lib64/libspukeymintprovision.so
 vendor/lib64/libspukeymintutils.so
 
+# Lights
+vendor/bin/hw/vendor.qti.hardware.lights.service
+vendor/etc/init/vendor.qti.hardware.lights.service.rc
+vendor/etc/vintf/manifest/vendor.qti.hardware.lights.service.xml
+
 # Listen
 vendor/lib64/libeai_fixed.so
 vendor/lib64/libeai_float.so
@@ -2180,6 +2216,13 @@ vendor/lib64/vendor.qti.qesdhal-impl.so
 vendor/lib64/vendor.qti.qesdsys-V3-ndk.so
 vendor/lib64/vendor.qti.qesdsys-V4-ndk.so
 
+# Missing service executables
+vendor/bin/cnss_diag
+vendor/bin/nicmd
+vendor/bin/nqnfcinfo
+vendor/bin/qesdk-secmanager
+vendor/bin/ssgqmigd
+
 # QGuard
 vendor/bin/qguard
 vendor/etc/init/qguard.rc
@@ -2191,8 +2234,6 @@ vendor/etc/init/init.qlm-service.rc
 
 # QMI
 system/etc/sysconfig/qti_whitelist.xml
-system_ext/etc/sysconfig/qti_telephony_system_packages_config.xml
-system_ext/etc/sysconfig/qti_whitelist_system_ext.xml
 vendor/bin/irsc_util
 vendor/bin/qmipriod
 vendor/bin/qrtr-cfg
@@ -2203,7 +2244,6 @@ vendor/etc/init/qmipriod.rc
 vendor/etc/init/vendor.qti.smp2p.rc
 vendor/etc/sec_config
 vendor/etc/seccomp_policy/qti-systemd.policy
-vendor/lib64/libipanat.so
 vendor/lib64/libidl.so
 vendor/lib64/libqcc_sdk.so
 vendor/lib64/libqcmaputils.so
@@ -2291,6 +2331,7 @@ vendor/bin/qvrdatacapture
 vendor/bin/qvrdatalogger
 vendor/bin/qvrservicetest
 vendor/etc/init/qvrd_vndr.rc
+vendor/etc/seccomp_policy/qvr@2.0.policy
 vendor/etc/qvr/cfg/519/0/65536/mtpkailua_6dof_config.xml
 vendor/etc/qvr/cfg/519/0/65536/mtpkailua_qvr_3dof_tracker_config.txt
 vendor/etc/qvr/cfg/519/0/65536/mtpkailua.txt
@@ -2311,6 +2352,8 @@ vendor/lib64/libqvrcamera_client.qti.so
 vendor/lib64/libqvrcameraplayback.so
 vendor/lib64/libqvr_cdsp_driver_stub.so
 vendor/lib64/libqvr_eyetracking_plugin.so
+vendor/lib64/libqvrservice.so;DISABLE_DEPS
+vendor/lib64/libqvrservice_client.qti.so
 
 # QXR
 vendor/lib64/vendor.qti.hardware.qxr-V2-ndk.so
@@ -2587,7 +2630,6 @@ vendor/etc/init/vendor.qti.tftp.rc
 # Thermal engine
 vendor/bin/thermal-engine-v2
 vendor/etc/init/init_thermal-engine-v2.rc
-vendor/etc/thermal-engine.conf
 
 # Time services
 vendor/app/TimeService/TimeService.apk
@@ -2742,3 +2784,72 @@ vendor/lib64/libwfduibcsrcinterface_vendor.so
 vendor/lib64/libwfdutils_proprietary.so
 vendor/lib64/vendor.qti.hardware.wifidisplaysession_aidl-V1-ndk.so
 vendor/lib64/vendor.qti.hardware.wifidisplaysessionl@1.0-halimpl.so
+
+# Referenced stock runtime dependencies
+vendor/bin/check_keymaster
+vendor/bin/coresight_reset_source_sink.sh
+vendor/bin/diag_mdlog
+vendor/bin/fm_qsoc_patches
+vendor/bin/init.crda.sh
+vendor/bin/init.qcom.cabl.off.sh
+vendor/bin/init.qcom.cabl.sh
+vendor/bin/init.qcom.sdio.sh
+vendor/bin/init.qvrd.usb_mtu_set.sh
+vendor/bin/init.xrcommd.usb_mtu_set.sh
+vendor/bin/hw/xrcommservice
+vendor/bin/hw/xrcommservicehal
+vendor/bin/qms
+vendor/etc/bpf/qmsUidStats.o
+vendor/etc/audio_policy_volumes.xml
+vendor/etc/bluetooth_qti_hearing_aid_audio_policy_configuration.xml
+vendor/etc/charger_fw_fstab.qti
+vendor/etc/default_volume_tables.xml
+vendor/etc/init/qms.rc
+vendor/etc/init/sxrd.rc
+vendor/etc/init/xrcommservice.rc
+vendor/etc/init/xrcommservicehal.rc
+vendor/etc/media_codecs_google_audio.xml
+vendor/etc/media_codecs_google_c2.xml
+vendor/etc/media_codecs_google_c2_audio.xml
+vendor/etc/media_codecs_google_c2_video.xml
+vendor/etc/media_codecs_google_telephony.xml
+vendor/etc/media_codecs_vendor_audio.xml
+vendor/etc/r_submix_audio_policy_configuration.xml
+vendor/etc/seccomp_policy/qms.policy
+vendor/etc/stub_audio_policy_configuration.xml
+vendor/etc/seccomp_policy/xrcommhald@2.0.policy
+vendor/etc/vintf/manifest/qms-saidl.xml
+vendor/etc/vintf/manifest/vendor.qti.hardware.qxr-service.xml
+vendor/lib64/hw/audio/libQnnHtp.so
+vendor/lib64/hw/audio/libQnnSystem.so
+vendor/lib64/hw/com.qti.chi.offline.so
+vendor/lib64/libadreno_compiler_cl.so
+vendor/lib64/libdemura_oem_plugin.so
+vendor/lib64/libQnnGpu.so
+vendor/lib64/libQnnHtpPrepare.so
+vendor/lib64/libperfdb.so
+vendor/lib64/libqfdadapter.so
+vendor/lib64/libqfdservice.so
+vendor/lib64/libqti-appclassifier.so
+vendor/lib64/libqti-jankrescue.so
+vendor/lib64/libqti-lllite.so
+vendor/lib64/libqti-sslite.so
+vendor/lib64/libtaautoload.so
+vendor/lib64/libtracker_6dof_impl.so
+vendor/lib64/libqms.so
+vendor/lib64/libxrcommconnection.so
+vendor/lib64/libxrcommcoreutils.so
+vendor/lib64/libxrcommdiscoveryservice.so
+vendor/lib64/libxrcommdiscoveryservice2_client.so
+vendor/lib64/libxrcommdiscoveryservice2.so
+vendor/lib64/libxrcommdiscoveryservice_client.so
+vendor/lib64/libxrcommdpqaservice.so
+vendor/lib64/libxrcommdpqaservice_client.so
+vendor/lib64/libxrcommnetworkservice.so
+vendor/lib64/libxrcommnetworkservice_client.so
+vendor/lib64/libxrcommservice_client.so
+vendor/lib64/libxrcommtimerservice.so
+vendor/lib64/libxrcommtimerservice_client.so
+vendor/lib64/libxrcommtrafficshaperservice.so
+vendor/lib64/libxrcommtrafficshaperservice_client.so
+vendor/lib64/libxrcommwpacliwrapper.so

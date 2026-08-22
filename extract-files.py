@@ -21,6 +21,7 @@ from extract_utils.main import (
 
 namespace_imports = [
     'hardware/qcom-caf/wlan',
+    'hardware/qcom-caf/wlan/qcwcn',
     'hardware/qcom-caf/sm8750',
     "vendor/qcom/opensource/commonsys/display",
     "vendor/qcom/opensource/commonsys-intf/display",
@@ -32,6 +33,10 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
 
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
+    (
+        'vendor.qti.hardware.display.composer3-V1-ndk',
+        'vendor.qti.hardware.display.allocator@4.0',
+    ): lib_fixup_vendor_suffix,
     (
         'vendor.qti.hardware.display.config-V12-ndk',
         'android.hardware.security.sharedsecret-V2-ndk',
@@ -54,54 +59,13 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/libsxrservice.so',
     ): blob_fixup()
         .replace_needed(
-            'android.hardware.audio.core-V2-ndk.so',
-            'android.hardware.audio.core-V3-ndk.so'
-        )
-
-        .replace_needed(
-            'android.media.audio.common.types-V3-ndk.so',
-            'android.media.audio.common.types-V4-ndk.so'
-        )
-
-        .replace_needed(
             'android.hardware.common-V2-ndk_platform.so',
             'android.hardware.common-V2-ndk.so',
         ),
     (
-        'vendor/lib64/hw/libaudiocorehal.qti.so',
+        'vendor/lib64/libqvrservice.so',
     ): blob_fixup()
-        .replace_needed(
-            'android.hardware.audio.effect-V2-ndk.so',
-            'android.hardware.audio.effect-V3-ndk.so'
-        )
-
-        .replace_needed(
-            'android.hardware.audio.core-V2-ndk.so',
-            'android.hardware.audio.core-V3-ndk.so'
-        )
-
-        .replace_needed(
-            'android.media.audio.common.types-V3-ndk.so',
-            'android.media.audio.common.types-V4-ndk.so'
-        )
-
-        .replace_needed(
-            'android.hardware.audio.core.sounddose-V1-ndk.so',
-            'android.hardware.audio.core.sounddose-V3-ndk.so'
-        ),
-    (
-       'vendor/lib64/hw/libaudiocorehal.default.so',
-       'vendor/lib64/libaudioplatformconverter.qti.so',
-       'vendor/lib64/libqtigefar.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.audio.core-V2-ndk.so',
-            'android.hardware.audio.core-V3-ndk.so'
-        )
-        .replace_needed(
-            'android.media.audio.common.types-V3-ndk.so',
-            'android.media.audio.common.types-V4-ndk.so'
-        ),
+        .remove_needed('android.hardware.graphics.allocator-V1-ndk.so'),
     (
        'vendor/lib64/libwfdmmsrc_proprietary.so',
     ): blob_fixup()
@@ -114,51 +78,6 @@ blob_fixups: blob_fixups_user_type = {
             'android.media.audio.common.types-V4-ndk.so'
         ),
     (
-       'vendor/lib64/hw/libaudioeffecthal.qti.so',
-       'vendor/lib64/soundfx/libdlbvolaidl.so',
-       'vendor/lib64/soundfx/libqcompostprocbundle.so',
-       'vendor/lib64/soundfx/libqcomvisualizer.so',
-       'vendor/lib64/soundfx/libqcomvoiceprocessing.so',
-       'vendor/lib64/soundfx/libquasar.so',
-       'vendor/lib64/soundfx/libswdapaidl.so',
-       'vendor/lib64/soundfx/libswgamedapaidl.so',
-       'vendor/lib64/soundfx/libvolumelistener.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.audio.effect-V2-ndk.so',
-            'android.hardware.audio.effect-V3-ndk.so'
-        )
-        .replace_needed(
-            'android.media.audio.common.types-V3-ndk.so',
-            'android.media.audio.common.types-V4-ndk.so'
-        ),
-    (
-       'vendor/lib64/btaudio_offload_if.so',
-       'vendor/lib64/hw/android.hardware.bluetooth.audio-impl-qti.so',
-       'vendor/lib64/hw/audio.bluetooth_qti.default.so',
-       'vendor/lib64/libbluetooth_audio_session_aidl_qti.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.bluetooth.audio-V4-ndk.so',
-            'android.hardware.bluetooth.audio-V5-ndk.so'
-        ),
-    (
-       'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.audio.core-V2-ndk.so',
-            'android.hardware.audio.core-V3-ndk.so'
-        )
-
-        .replace_needed(
-            'android.hardware.bluetooth.audio-V4-ndk.so',
-            'android.hardware.bluetooth.audio-V5-ndk.so'
-        )
-        .replace_needed(
-            'android.media.audio.common.types-V3-ndk.so',
-            'android.media.audio.common.types-V4-ndk.so'
-        ),
-    (
         'vendor/lib64/libqcodec2_core.so',
     ): blob_fixup()
         .replace_needed(
@@ -166,11 +85,11 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.graphics.common-V6-ndk.so'
         ),
     (
-        'vendor/bin/hw/vendor.qti.hardware.display.composer-service',
+        'vendor/lib64/libsdmdal.so',
     ): blob_fixup()
-        .replace_needed(
-            'vendor.qti.hardware.display.composer3-V1-ndk.so',
-            'vendor.qti.hardware.display.composer3-V3-ndk.so'
+        .sig_replace(
+            '3f 23 03 d5 ff c3 01 d1 fd 7b 01 a9 fc 6f 02 a9 fa 67 03 a9 f8 5f 04 a9 f6 57 05 a9 f4 4f 06 a9 fd 43 00 91 28 01 00 90',
+            '00 00 80 52 c0 03 5f d6'
         ),
     (
         'vendor/lib64/libarcsoft_video_superportrait.so',
