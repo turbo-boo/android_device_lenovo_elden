@@ -1,0 +1,5 @@
+/vendor/bin/hw/dvs-aidl-service                                              u:object_r:vendor_dolby_dvs_exec:s0
+/vendor/bin/hw/vendor\.dolby\.dms\.service                                  u:object_r:vendor_dolby_dms_exec:s0
+/vendor/bin/hw/vendor\.dolby\.media\.c2-default-service-dax                  u:object_r:mediacodec_exec:s0
+/vendor/bin/hw/vendor\.dolby\.media\.c2-service-vision                       u:object_r:mediacodec_exec:s0
+/vendor/bin/hw/vendor\.qti\.hardware\.vibrator_dual@1\.0-service             u:object_r:hal_vibrator_default_exec:s0
