@@ -52,6 +52,7 @@ TARGET_USES_UEFI := true
 
 # Display
 TARGET_SCREEN_DENSITY := 440
+$(call soong_config_set,qtidisplay,prebuilt_composer,true)
 
 # Assert
 TARGET_OTA_ASSERT_DEVICE := elden,elden_prc,TB322FC
@@ -194,6 +195,7 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 DEVICE_MANIFEST_SKUS := sun
 DEVICE_MANIFEST_SUN_FILES := \
     $(DEVICE_PATH)/configs/vintf/manifest_sun.xml \
+    vendor/lenovo/elden/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v3.xml \
     hardware/qcom-caf/sm8750/audio/primary-hal/hal/default/manifest_audiocorehal_default.xml \
     hardware/qcom-caf/sm8750/audio/primary-hal/hal/effects/audioeffectservice_qti.xml
 

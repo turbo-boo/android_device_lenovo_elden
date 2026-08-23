@@ -5,6 +5,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Use the stock composer binary instead of the CAF service.
+TARGET_USES_PREBUILT_DISPLAY_COMPOSER := true
+
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/lenovo/elden/elden-vendor.mk)
 
@@ -29,7 +32,6 @@ $(call inherit-product, hardware/qcom-caf/common/common.mk)
 # SHIPPING API
 BOARD_SHIPPING_API_LEVEL := 202404
 PRODUCT_SHIPPING_API_LEVEL := 35
-PRODUCT_SHIPPING_VENDOR_API_LEVEL := $(BOARD_SHIPPING_API_LEVEL)
 
 # AAPT
 PRODUCT_AAPT_CONFIG := normal
@@ -168,15 +170,13 @@ PRODUCT_COPY_FILES += \
 
 # Graphics
 PRODUCT_PACKAGES += \
-    android.hardware.graphics.composer3-V3-ndk.vendor \
+    android.hardware.graphics.composer3-V4-ndk.vendor \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
     init.qti.display_boot.rc \
     init.qti.display_boot.sh \
     libgralloc.qti \
     mapper.qti \
     vendor.qti.hardware.display.allocator-service \
-    vendor.qti.hardware.display.composer-service.rc \
-    vendor.qti.hardware.display.composer-service.xml \
     vendor.qti.hardware.display.config-V12-ndk.vendor \
     vendor.qti.hardware.display.demura-service
 
