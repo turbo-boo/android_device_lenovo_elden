@@ -45,6 +45,71 @@ lib_fixups: lib_fixups_user_type = {
 
 blob_fixups: blob_fixups_user_type = {
     (
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+    ): blob_fixup()
+        .replace_needed(
+            'libaudioutils.so',
+            'libaudioutils_stock.so'
+        )
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
+        'vendor/lib64/hw/libaudiocorehal.default.so',
+        'vendor/lib64/hw/libaudiocorehal.qti.so',
+        'vendor/lib64/libaudioplatformconverter.qti.so',
+        'vendor/lib64/libqtigefar.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/android.hardware.audio.common-V2-ndk.so',
+        'vendor/lib64/android.hardware.audio.core.sounddose-V1-ndk.so',
+        'vendor/lib64/android.media.soundtrigger.types-V1-ndk.so',
+        'vendor/lib64/hw/libsoundtriggerhal.qti.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.media.audio.common.types-V2-ndk.so',
+            'android.media.audio.common.types-V2-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/libwfdmmsrc_proprietary.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        )
+        .replace_needed(
+            'android.media.audio.common.types-V2-ndk.so',
+            'android.media.audio.common.types-V2-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/libqvrservice.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        )
+        .replace_needed(
+            'android.hardware.graphics.allocator-V1-ndk.so',
+            'android.hardware.graphics.allocator-V1-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/libsxrservice.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        )
+        .replace_needed(
+            'android.hardware.common-V2-ndk_platform.so',
+            'android.hardware.common-V2-ndk_platform_stock.so'
+        ),
+    (
         'vendor/lib64/camera/components/com.qti.node.dewarp.so',
         'vendor/lib64/hw/com.qti.chi.override.so',
         'vendor/lib64/libcamximageformatutils.so',
@@ -67,15 +132,11 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .remove_needed('android.hardware.graphics.allocator-V1-ndk.so'),
     (
-       'vendor/lib64/libwfdmmsrc_proprietary.so',
+        'vendor/lib64/android.hardware.graphics.composer3-V3-ndk_stock.so',
     ): blob_fixup()
         .replace_needed(
-            'android.hardware.audio.core-V2-ndk.so',
-            'android.hardware.audio.core-V3-ndk.so'
-        )
-        .replace_needed(
-            'android.media.audio.common.types-V2-ndk.so',
-            'android.media.audio.common.types-V4-ndk.so'
+            'android.hardware.graphics.common-V5-ndk.so',
+            'android.hardware.graphics.common-V5-ndk_stock.so'
         ),
     (
         'vendor/lib64/libqcodec2_core.so',

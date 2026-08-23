@@ -316,6 +316,8 @@ vendor/lib64/qsn3all.bin
 
 # Audio
 vendor/bin/hw/audiohalservice.qti
+vendor/lib64/android.hardware.audio.core-V2-ndk.so:vendor/lib64/android.hardware.audio.core-V2-ndk_stock.so;FIX_SONAME
+vendor/lib64/android.media.audio.common.types-V2-ndk.so:vendor/lib64/android.media.audio.common.types-V2-ndk_stock.so;FIX_SONAME
 vendor/etc/init/audiohalservice_qti.rc
 vendor/etc/models/acd/environment.eai
 vendor/etc/models/acd/event.eai
@@ -331,6 +333,8 @@ vendor/lib64/libagmmixer.so
 vendor/lib64/libarmemlog.so
 vendor/lib64/libar-pal.so
 vendor/lib64/libaudio_log_utils.so
+vendor/lib64/libaudioutils.so:vendor/lib64/libaudioutils_stock.so;FIX_SONAME
+vendor/lib64/libtinyxml2.so:vendor/lib64/libtinyxml2_stock.so;FIX_SONAME
 vendor/lib64/android.hardware.bluetooth.audio-impl.so;DISABLE_DEPS
 vendor/lib64/libaudioserviceexampleimpl.so;DISABLE_DEPS
 vendor/lib64/libaudioplatformconverter.qti.so;DISABLE_DEPS
