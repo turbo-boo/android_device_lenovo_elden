@@ -357,3 +357,9 @@ PRODUCT_PACKAGES += \
 # WiFi Display
 PRODUCT_PACKAGES += \
     libwfdaac_vendor
+
+# elden uses the AIDL Codec2 services provided by the vendor image.
+# Keep the software component store on AIDL so the platform audio codecs
+# (including MP3 and FLAC) are registered by media.swcodec.
+PRODUCT_VENDOR_PROPERTIES += \
+    media.c2.hal.selection=aidl
