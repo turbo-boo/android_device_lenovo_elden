@@ -1,0 +1,41 @@
+From 00307b1885ac9fb27859042b3381403b5e56ff72 Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Sun, 23 Aug 2026 13:30:11 +0900
+Subject: [PATCH] MediaProvider: Allow audio album art file URI access
+
+Change-Id: Ic71511934fcba64b9a6ca64c389e2ae795ecda91
+---
+ src/com/android/providers/media/AccessChecker.java | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/com/android/providers/media/AccessChecker.java b/src/com/android/providers/media/AccessChecker.java
+index 50a4895..007b498 100644
+--- a/src/com/android/providers/media/AccessChecker.java
++++ b/src/com/android/providers/media/AccessChecker.java
+@@ -24,6 +24,7 @@ import static android.provider.MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO;
+ import static android.provider.MediaStore.MediaColumns.OWNER_PACKAGE_NAME;
+ 
+ import static com.android.providers.media.LocalUriMatcher.AUDIO_ALBUMART;
++import static com.android.providers.media.LocalUriMatcher.AUDIO_ALBUMART_FILE_ID;
+ import static com.android.providers.media.LocalUriMatcher.AUDIO_ALBUMART_ID;
+ import static com.android.providers.media.LocalUriMatcher.AUDIO_ALBUMS;
+ import static com.android.providers.media.LocalUriMatcher.AUDIO_ALBUMS_ID;
+@@ -98,6 +99,7 @@ public class AccessChecker {
+             case AUDIO_ALBUMS_ID:
+             case AUDIO_ALBUMS:
+             case AUDIO_ALBUMART_ID:
++            case AUDIO_ALBUMART_FILE_ID:
+             case AUDIO_ALBUMART:
+             case AUDIO_GENRES_ID:
+             case AUDIO_GENRES:
+@@ -295,6 +297,7 @@ public class AccessChecker {
+             case AUDIO_ALBUMS_ID:
+             case AUDIO_ALBUMS:
+             case AUDIO_ALBUMART_ID:
++            case AUDIO_ALBUMART_FILE_ID:
+             case AUDIO_ALBUMART:
+             case AUDIO_GENRES_ID:
+             case AUDIO_GENRES:
+-- 
+2.43.0
+
