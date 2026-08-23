@@ -28,19 +28,9 @@ namespace_imports = [
     "vendor/qcom/opensource/dataservices",
 ]
 
-def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
-    return f'{lib}-{partition}' if partition == 'vendor' else None
-
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
-    (
-        'vendor.qti.hardware.display.composer3-V1-ndk',
-        'vendor.qti.hardware.display.allocator@4.0',
-    ): lib_fixup_vendor_suffix,
-    (
-        'vendor.qti.hardware.display.config-V12-ndk',
-        'android.hardware.security.sharedsecret-V2-ndk',
-    ): lib_fixup_remove,
+    'android.hardware.security.sharedsecret-V2-ndk': lib_fixup_remove,
 }
 
 blob_fixups: blob_fixups_user_type = {
@@ -118,19 +108,27 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .replace_needed(
             'android.hardware.graphics.allocator-V1-ndk.so',
-            'android.hardware.graphics.allocator-V2-ndk.so'
+            'android.hardware.graphics.allocator-V1-ndk_stock.so'
         ),
     (
-        'vendor/lib64/libsxrservice.so',
+        'vendor/lib64/vendor.qti.hardware.display.composer3-V1-ndk.so',
+        'vendor/lib64/vendor.qti.hardware.display.composer3-V3-ndk.so',
     ): blob_fixup()
         .replace_needed(
-            'android.hardware.common-V2-ndk_platform.so',
-            'android.hardware.common-V2-ndk.so',
+            'android.hardware.graphics.composer3-V3-ndk.so',
+            'android.hardware.graphics.composer3-V3-ndk_stock.so'
         ),
     (
-        'vendor/lib64/libqvrservice.so',
+        'vendor/lib64/android.hardware.camera.device-V2-ndk.so',
+        'vendor/lib64/android.hardware.graphics.allocator-V2-ndk.so',
+        'vendor/lib64/android.hardware.graphics.composer3-V2-ndk.so',
+        'vendor/lib64/libgralloctypes.so',
+        'vendor/lib64/libui.so',
     ): blob_fixup()
-        .remove_needed('android.hardware.graphics.allocator-V1-ndk.so'),
+        .replace_needed(
+            'android.hardware.graphics.common-V5-ndk.so',
+            'android.hardware.graphics.common-V5-ndk_stock.so'
+        ),
     (
         'vendor/lib64/android.hardware.graphics.composer3-V3-ndk_stock.so',
     ): blob_fixup()
@@ -143,14 +141,60 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .replace_needed(
             'android.hardware.graphics.common-V5-ndk.so',
-            'android.hardware.graphics.common-V6-ndk.so'
+            'android.hardware.graphics.common-V5-ndk_stock.so'
         ),
     (
-        'vendor/lib64/libsdmdal.so',
+        'vendor/bin/hw/android.hardware.identity-service-qti',
+        'vendor/lib64/libqtiidentitycredential.so',
+        'vendor/lib64/libspukeymintprovision.so',
     ): blob_fixup()
-        .sig_replace(
-            '3f 23 03 d5 ff c3 01 d1 fd 7b 01 a9 fc 6f 02 a9 fa 67 03 a9 f8 5f 04 a9 f6 57 05 a9 f4 4f 06 a9 fd 43 00 91 28 01 00 90',
-            '00 00 80 52 c0 03 5f d6'
+        .replace_needed(
+            'android.hardware.security.keymint-V2-ndk.so',
+            'android.hardware.security.keymint-V2-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/libVoiceSdk.so',
+        'vendor/lib64/libcapiv2uvvendor.so',
+        'vendor/lib64/liblistensoundmodel2vendor.so',
+    ): blob_fixup()
+        .replace_needed(
+            'libtensorflowlite_c.so',
+            'libtensorflowlite_c_stock.so'
+        ),
+    (
+        'vendor/bin/hw/audiohalservice.qti',
+        'vendor/bin/poweropt-service',
+        'vendor/lib64/hw/libaudioeffecthal.qti.so',
+        'vendor/lib64/libaodoptfeature.so',
+        'vendor/lib64/libapengine.so',
+        'vendor/lib64/libcamerapoweroptfeature.so',
+        'vendor/lib64/libcamxcoreutils.so',
+        'vendor/lib64/libcamxods.so',
+        'vendor/lib64/libgamepoweroptfeature.so',
+        'vendor/lib64/liblearningmodule.so',
+        'vendor/lib64/liboffscreenpoweroptfeature.so',
+        'vendor/lib64/libpowercallback.so',
+        'vendor/lib64/libpowercore.so',
+        'vendor/lib64/libpsmoptfeature.so',
+        'vendor/lib64/libsdmclient.so',
+        'vendor/lib64/libstandbyfeature.so',
+        'vendor/lib64/libvideooptfeature.so',
+        'vendor/lib64/soundfx/libquasar.so',
+    ): blob_fixup()
+        .replace_needed(
+            'libtinyxml2.so',
+            'libtinyxml2_stock.so'
+        ),
+    (
+        'vendor/bin/hw/vendor.qti.hardware.display.composer-service',
+    ): blob_fixup()
+        .replace_needed(
+            'libtinyxml2.so',
+            'libtinyxml2_stock.so'
+        )
+        .replace_needed(
+            'android.hardware.graphics.composer3-V3-ndk.so',
+            'android.hardware.graphics.composer3-V3-ndk_stock.so'
         ),
     (
         'vendor/lib64/libarcsoft_video_superportrait.so',
@@ -165,13 +209,6 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/c2.dolby.hevc.dec.so',
     ): blob_fixup()
         .add_needed('libcodec2_shim.so'),
-    (
-        'vendor/lib64/libspukeymintprovision.so',
-    ): blob_fixup()
-        .replace_needed(
-            'android.hardware.security.keymint-V2-ndk.so',
-            'android.hardware.security.keymint-V3-ndk.so'
-        ),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
