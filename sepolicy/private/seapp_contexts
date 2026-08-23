@@ -1,0 +1,4 @@
+# The platform secure_element entry does not provide an app-data type.  Add a
+# package-specific entry so installd creates and restores com.android.se's data
+# with an app data label instead of system_data_file.
+user=secure_element seinfo=platform name=com.android.se domain=secure_element type=app_data_file levelFrom=all
