@@ -1,0 +1,3 @@
+# Lenovo's vibrator implementation consumes this system-owned compatibility
+# property from the vendor partition.
+system_public_prop(vendor_persist_vibrator_prop)

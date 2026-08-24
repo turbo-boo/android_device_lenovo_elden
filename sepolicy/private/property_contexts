@@ -9,3 +9,7 @@ persist.lenovo.camera.seg.index                     u:object_r:exported_camera_p
 persist.lenovo.camera.superportraitvideo.enable     u:object_r:exported_camera_prop:s0
 persist.lenovo.camera.superportraitvideo.level      u:object_r:exported_camera_prop:s0
 persist.lenovo.camera.autoframing.switcher          u:object_r:exported_camera_prop:s0
+
+# Vibrator controls shared by the framework and stock vendor implementation.
+persist.sys.disable.vibrator                        u:object_r:vendor_persist_vibrator_prop:s0
+persist.vendor.vibrate.pkg                          u:object_r:vendor_persist_vibrator_prop:s0
