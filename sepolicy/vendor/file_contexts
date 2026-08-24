@@ -3,6 +3,10 @@
 /vendor/bin/hw/vendor\.dolby\.media\.c2-default-service-dax                  u:object_r:mediacodec_exec:s0
 /vendor/bin/hw/vendor\.dolby\.media\.c2-service-vision                       u:object_r:mediacodec_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.vibrator_dual@1\.0-service             u:object_r:hal_vibrator_default_exec:s0
+/dev/aw8697_haptic_l                                                        u:object_r:aac_richtap_dev_device:s0
+/dev/aw8697_haptic_r                                                        u:object_r:aac_richtap_dev_device:s0
+/mnt/vendor/persist/factory/vibcali_l                                       u:object_r:vendor_persist_haptics_file:s0
+/mnt/vendor/persist/factory/vibcali_r                                       u:object_r:vendor_persist_haptics_file:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch-service\.elden        u:object_r:hal_lineage_touch_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lenovo\.hardware\.battery-service    u:object_r:hal_lenovobattery_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lenovo\.hardware\.display-service    u:object_r:hal_lenovodisplay_default_exec:s0
