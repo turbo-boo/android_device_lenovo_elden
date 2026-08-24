@@ -10,6 +10,9 @@ qcom.hw.aac.encoder=true
 ro.mediaserver.64b.enable=true
 tunnel.audio.encode=true
 
+# SurfaceFlinger
+debug.sf.enable_vrr_config=1
+
 # QTI
 ro.vendor.qti.va_aosp.support=1
 
