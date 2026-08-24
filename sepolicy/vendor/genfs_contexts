@@ -5,5 +5,13 @@ genfscon proc /edge_grid_zone u:object_r:proc_edge_zone:s0
 genfscon proc /HighReportRate u:object_r:proc_high_report_rate:s0
 genfscon proc /report_threshold u:object_r:proc_report_threshold:s0
 
+# Device identification nodes queried by the sensors HAL.
+genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/gsensor u:object_r:vendor_sysfs_hardinfo:s0
+genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/msensor u:object_r:vendor_sysfs_hardinfo:s0
+genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/alsps u:object_r:vendor_sysfs_hardinfo:s0
+genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/gyro u:object_r:vendor_sysfs_hardinfo:s0
+genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/sar u:object_r:vendor_sysfs_hardinfo:s0
+genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/hall u:object_r:vendor_sysfs_hardinfo:s0
+
 # USB-C (UCSI) power supply nodes exposed by pmic_glink, read by the health HAL
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply u:object_r:vendor_sysfs_usb_supply:s0
