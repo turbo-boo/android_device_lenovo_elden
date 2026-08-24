@@ -1,0 +1,11 @@
+# Camera compatibility properties consumed by vendor init triggers.
+persist.lenovo.tblenovo.enableThirdAppFB            u:object_r:exported_camera_prop:s0
+persist.lenovo.tblenovo.enableThirdAppBokeh         u:object_r:exported_camera_prop:s0
+persist.lenovo.tblenovo.orientation                 u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.blackMask                     u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.beauty.level                  u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.blur.level                    u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.seg.index                     u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.superportraitvideo.enable     u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.superportraitvideo.level      u:object_r:exported_camera_prop:s0
+persist.lenovo.camera.autoframing.switcher          u:object_r:exported_camera_prop:s0
