@@ -1,4 +1,7 @@
 genfscon proc /gesture_control u:object_r:proc_gesture_control:s0
+genfscon proc /game_mode u:object_r:proc_game_mode:s0
+genfscon proc /panel_direction u:object_r:proc_panel_direction:s0
+genfscon proc /edge_grid_zone u:object_r:proc_edge_zone:s0
 genfscon proc /HighReportRate u:object_r:proc_high_report_rate:s0
 genfscon proc /report_threshold u:object_r:proc_report_threshold:s0
 

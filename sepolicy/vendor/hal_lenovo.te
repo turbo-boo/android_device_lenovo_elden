@@ -1,0 +1,141 @@
+# Stock Lenovo AIDL HAL domains and clients.
+
+type hal_lenovobattery_default, domain;
+init_daemon_domain(hal_lenovobattery_default)
+hal_server_domain(hal_lenovobattery_default, hal_lenovobattery)
+binder_call(hal_lenovobattery_client, hal_lenovobattery_server)
+binder_call(hal_lenovobattery_server, hal_lenovobattery_client)
+hal_attribute_service(hal_lenovobattery, hal_lenovobattery_service)
+hal_attribute_hwservice(hal_lenovobattery, hal_lenovobattery_hwservice)
+binder_call(hal_lenovobattery_server, servicemanager)
+
+type hal_lenovodisplay_default, domain;
+init_daemon_domain(hal_lenovodisplay_default)
+hal_server_domain(hal_lenovodisplay_default, hal_lenovodisplay)
+binder_call(hal_lenovodisplay_client, hal_lenovodisplay_server)
+binder_call(hal_lenovodisplay_server, hal_lenovodisplay_client)
+hal_attribute_service(hal_lenovodisplay, hal_lenovodisplay_service)
+hal_attribute_hwservice(hal_lenovodisplay, hal_lenovodisplay_hwservice)
+binder_call(hal_lenovodisplay_server, servicemanager)
+
+type hal_lenovofactory_default, domain;
+init_daemon_domain(hal_lenovofactory_default)
+hal_server_domain(hal_lenovofactory_default, hal_lenovofactory)
+binder_call(hal_lenovofactory_client, hal_lenovofactory_server)
+binder_call(hal_lenovofactory_server, hal_lenovofactory_client)
+hal_attribute_service(hal_lenovofactory, hal_lenovofactory_service)
+hal_attribute_hwservice(hal_lenovofactory, hal_lenovofactory_hwservice)
+binder_call(hal_lenovofactory_server, servicemanager)
+
+type hal_lenovokeyboard_default, domain;
+init_daemon_domain(hal_lenovokeyboard_default)
+hal_server_domain(hal_lenovokeyboard_default, hal_lenovokeyboard)
+binder_call(hal_lenovokeyboard_client, hal_lenovokeyboard_server)
+binder_call(hal_lenovokeyboard_server, hal_lenovokeyboard_client)
+hal_attribute_service(hal_lenovokeyboard, hal_lenovokeyboard_service)
+hal_attribute_hwservice(hal_lenovokeyboard, hal_lenovokeyboard_hwservice)
+binder_call(hal_lenovokeyboard_server, servicemanager)
+
+type hal_lenovomisc_default, domain;
+init_daemon_domain(hal_lenovomisc_default)
+hal_server_domain(hal_lenovomisc_default, hal_lenovomisc)
+binder_call(hal_lenovomisc_client, hal_lenovomisc_server)
+binder_call(hal_lenovomisc_server, hal_lenovomisc_client)
+hal_attribute_service(hal_lenovomisc, hal_lenovomisc_service)
+hal_attribute_hwservice(hal_lenovomisc, hal_lenovomisc_hwservice)
+binder_call(hal_lenovomisc_server, servicemanager)
+
+type hal_lenovoperformance_default, domain;
+init_daemon_domain(hal_lenovoperformance_default)
+hal_server_domain(hal_lenovoperformance_default, hal_lenovoperformance)
+binder_call(hal_lenovoperformance_client, hal_lenovoperformance_server)
+binder_call(hal_lenovoperformance_server, hal_lenovoperformance_client)
+hal_attribute_service(hal_lenovoperformance, hal_lenovoperformance_service)
+hal_attribute_hwservice(hal_lenovoperformance, hal_lenovoperformance_hwservice)
+binder_call(hal_lenovoperformance_server, servicemanager)
+
+type hal_lenovotouchscreen_default, domain;
+init_daemon_domain(hal_lenovotouchscreen_default)
+hal_server_domain(hal_lenovotouchscreen_default, hal_lenovotouchscreen)
+binder_call(hal_lenovotouchscreen_client, hal_lenovotouchscreen_server)
+binder_call(hal_lenovotouchscreen_server, hal_lenovotouchscreen_client)
+hal_attribute_service(hal_lenovotouchscreen, hal_lenovotouchscreen_service)
+hal_attribute_hwservice(hal_lenovotouchscreen, hal_lenovotouchscreen_hwservice)
+binder_call(hal_lenovotouchscreen_server, servicemanager)
+
+type hal_lenovousb_default, domain;
+init_daemon_domain(hal_lenovousb_default)
+hal_server_domain(hal_lenovousb_default, hal_lenovousb)
+binder_call(hal_lenovousb_client, hal_lenovousb_server)
+binder_call(hal_lenovousb_server, hal_lenovousb_client)
+hal_attribute_service(hal_lenovousb, hal_lenovousb_service)
+hal_attribute_hwservice(hal_lenovousb, hal_lenovousb_hwservice)
+binder_call(hal_lenovousb_server, servicemanager)
+
+# Stock policy exposes every Lenovo HAL to the framework and Lenovo system apps.
+hal_client_domain(dumpstate, hal_lenovobattery)
+hal_client_domain(platform_app, hal_lenovobattery)
+hal_client_domain(system_app, hal_lenovobattery)
+hal_client_domain(system_server, hal_lenovobattery)
+
+hal_client_domain(dumpstate, hal_lenovodisplay)
+hal_client_domain(platform_app, hal_lenovodisplay)
+hal_client_domain(system_app, hal_lenovodisplay)
+hal_client_domain(system_server, hal_lenovodisplay)
+
+hal_client_domain(dumpstate, hal_lenovofactory)
+hal_client_domain(platform_app, hal_lenovofactory)
+hal_client_domain(system_app, hal_lenovofactory)
+hal_client_domain(system_server, hal_lenovofactory)
+
+hal_client_domain(dumpstate, hal_lenovokeyboard)
+hal_client_domain(platform_app, hal_lenovokeyboard)
+hal_client_domain(system_app, hal_lenovokeyboard)
+hal_client_domain(system_server, hal_lenovokeyboard)
+
+hal_client_domain(dumpstate, hal_lenovomisc)
+hal_client_domain(platform_app, hal_lenovomisc)
+hal_client_domain(system_app, hal_lenovomisc)
+hal_client_domain(system_server, hal_lenovomisc)
+
+hal_client_domain(dumpstate, hal_lenovoperformance)
+hal_client_domain(platform_app, hal_lenovoperformance)
+hal_client_domain(system_app, hal_lenovoperformance)
+hal_client_domain(system_server, hal_lenovoperformance)
+
+hal_client_domain(dumpstate, hal_lenovotouchscreen)
+hal_client_domain(platform_app, hal_lenovotouchscreen)
+hal_client_domain(system_app, hal_lenovotouchscreen)
+hal_client_domain(system_server, hal_lenovotouchscreen)
+
+hal_client_domain(dumpstate, hal_lenovousb)
+hal_client_domain(platform_app, hal_lenovousb)
+hal_client_domain(system_app, hal_lenovousb)
+hal_client_domain(system_server, hal_lenovousb)
+
+# Device-node access present in the stock vendor policy.
+allow hal_lenovobattery_default sysfs:file rw_file_perms;
+allow hal_lenovobattery_default sysfs_batteryinfo:dir search;
+allow hal_lenovobattery_default sysfs_batteryinfo:file rw_file_perms;
+allow hal_lenovobattery_default vendor_sysfs_usb_supply:dir search;
+allow hal_lenovobattery_default vendor_sysfs_usb_supply:file rw_file_perms;
+allow hal_lenovobattery_default vendor_sysfs_battery_supply:dir search;
+allow hal_lenovobattery_default vendor_sysfs_battery_supply:file rw_file_perms;
+
+allow hal_lenovodisplay_default vendor_sysfs_graphics:dir search;
+allow hal_lenovodisplay_default vendor_sysfs_graphics:file rw_file_perms;
+allow hal_lenovodisplay_default sysfs:file rw_file_perms;
+allow hal_lenovodisplay_default proc:file rw_file_perms;
+
+allow hal_lenovoperformance_default sysfs:file rw_file_perms;
+allow hal_lenovoperformance_default sysfs_devices_system_cpu:file rw_file_perms;
+allow hal_lenovoperformance_default vendor_sysfs_kgsl:file rw_file_perms;
+allow hal_lenovoperformance_default vendor_sysfs_kgsl:lnk_file rw_file_perms;
+
+allow hal_lenovotouchscreen_default sysfs:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_gesture_control:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_game_mode:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_panel_direction:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_edge_zone:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_high_report_rate:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_report_threshold:file rw_file_perms;

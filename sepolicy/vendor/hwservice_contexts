@@ -1,0 +1,8 @@
+vendor.lenovo.hardware.battery::IBattery u:object_r:hal_lenovobattery_hwservice:s0
+vendor.lenovo.hardware.display::IDisplay u:object_r:hal_lenovodisplay_hwservice:s0
+vendor.lenovo.hardware.factory::IFactory u:object_r:hal_lenovofactory_hwservice:s0
+vendor.lenovo.hardware.keyboard::IKeyboard u:object_r:hal_lenovokeyboard_hwservice:s0
+vendor.lenovo.hardware.misc::IMisc u:object_r:hal_lenovomisc_hwservice:s0
+vendor.lenovo.hardware.performance::IPerformance u:object_r:hal_lenovoperformance_hwservice:s0
+vendor.lenovo.hardware.touchscreen::ITouchscreen u:object_r:hal_lenovotouchscreen_hwservice:s0
+vendor.lenovo.hardware.usb::IUsb u:object_r:hal_lenovousb_hwservice:s0
