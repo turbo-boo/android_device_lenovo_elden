@@ -712,6 +712,7 @@ vendor/lib64/com.qualcomm.mcx.linearmapper.so
 vendor/lib64/com.qualcomm.mcx.nonlinearmapper.so
 vendor/lib64/com.qualcomm.mcx.policy.mfl.so
 vendor/lib64/com.qualcomm.mcx.policy.sfl.so
+vendor/lib64/com.qualcomm.qti.mcx.usecase.extension.so
 vendor/lib64/libarcsoft_qnnhtp.so
 vendor/lib64/libarcsoft_video_superportrait.so
 vendor/lib64/libbitmlengine.so
