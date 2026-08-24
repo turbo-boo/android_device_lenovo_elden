@@ -15,3 +15,6 @@ genfscon sysfs /devices/virtual/hardinfo/interface/hardware_info/hall u:object_r
 
 # USB-C (UCSI) power supply nodes exposed by pmic_glink, read by the health HAL
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply u:object_r:vendor_sysfs_usb_supply:s0
+
+# Wakeup statistics for the SPI peripheral, matching the stock policy.
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a90000.spi/spi_master/spi0/spi0.0/wakeup u:object_r:sysfs_wakeup:s0
