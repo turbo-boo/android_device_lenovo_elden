@@ -68,6 +68,7 @@ ro.vendor.bluetooth.btconfigstore=false
 ro.vendor.dolby.dax.version=DAX3_3.13.0.9_r1
 
 # Camera
+ro.camera.disableJpegR=true
 ro.camera.enableCamera1MaxZsl=1
 
 # Display
