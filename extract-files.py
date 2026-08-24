@@ -35,6 +35,22 @@ lib_fixups: lib_fixups_user_type = {
 
 blob_fixups: blob_fixups_user_type = {
     (
+        'vendor/etc/init/hw/init.qcom.rc',
+    ): blob_fixup()
+        .regex_replace(
+            r'\nservice qti-testscripts /system/bin/sh /product/etc/init\.qcom\.testscripts\.sh\n'
+            r'    class late_start\n'
+            r'    user root\n'
+            r'    disabled\n'
+            r'    oneshot\n'
+            r'    seclabel u:r:qti-testscripts:s0\n',
+            '\n'
+        )
+        .regex_replace(
+            r'    start qti-testscripts\n',
+            ''
+        ),
+    (
         'vendor/lib64/libaudioserviceexampleimpl.so',
     ): blob_fixup()
         .replace_needed(
