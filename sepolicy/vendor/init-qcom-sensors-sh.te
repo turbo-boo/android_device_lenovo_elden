@@ -1,0 +1,4 @@
+# The stock sensor setup script populates its runtime scripts and diagnostic
+# configuration during every boot, including user builds.
+allow vendor_init-qcom-sensors-sh vendor_sensors_vendor_data_file:dir create_dir_perms;
+allow vendor_init-qcom-sensors-sh vendor_sensors_vendor_data_file:file create_file_perms;
