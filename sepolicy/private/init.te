@@ -1,0 +1,2 @@
+allow init lenovocust_file:dir create_dir_perms;
+allow init lenovocust_file:dir mounton;
