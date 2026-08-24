@@ -1,0 +1,2 @@
+# init.qcom.rc initializes subsystem restart handling after /data is mounted.
+set_prop(vendor_init, vendor_ssr_prop)

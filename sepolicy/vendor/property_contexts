@@ -1,0 +1,11 @@
+# Bluetooth codec configuration loaded from vendor properties.
+persist.vendor.bt.a2dp_offload_cap              u:object_r:vendor_bluetooth_prop:s0 exact string
+persist.vendor.bt.aac_frm_ctl.enabled           u:object_r:vendor_bluetooth_prop:s0 exact bool
+persist.vendor.bt.aac_vbr_frm_ctl.enabled       u:object_r:vendor_bluetooth_prop:s0 exact bool
+persist.vendor.btstack.aac_frm_ctl.enabled      u:object_r:vendor_bluetooth_prop:s0 exact bool
+
+# Camera module identification exported by the stock camera HAL.
+vendor.camera.sn.main                           u:object_r:vendor_camera_prop:s0 exact string
+vendor.camera.sn.front                          u:object_r:vendor_camera_prop:s0 exact string
+vendor.main_back.otp_check                      u:object_r:vendor_camera_prop:s0 exact string
+vendor.main_front.otp_check                     u:object_r:vendor_camera_prop:s0 exact string
