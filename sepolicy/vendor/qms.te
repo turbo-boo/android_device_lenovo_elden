@@ -1,0 +1,4 @@
+# QMS worker processes read the same configuration properties as their parent.
+get_prop(vendor_qms_0, vendor_qms_prop)
+get_prop(vendor_qms_1, vendor_qms_prop)
+get_prop(vendor_qms_2, vendor_qms_prop)
