@@ -1,0 +1,5 @@
+# The sensor daemon consumes the scripts populated by init on production
+# builds as well as debug variants.
+allow vendor_sensors_qti vendor_sensors_vendor_data_file:dir create_dir_perms;
+allow vendor_sensors_qti vendor_sensors_vendor_data_file:file create_file_perms;
+allow vendor_sensors_qti vendor_sensors_vendor_data_file:fifo_file create_file_perms;
