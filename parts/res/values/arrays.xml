@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string-array name="stylus_refresh_rate_entries">
+        <item>120 Hz (recommended)</item>
+        <item>60 Hz</item>
+        <item>Off</item>
+    </string-array>
+
+    <string-array name="stylus_refresh_rate_values" translatable="false">
+        <item>120</item>
+        <item>60</item>
+        <item>off</item>
+    </string-array>
+</resources>

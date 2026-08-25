@@ -6,19 +6,13 @@
 
 package com.lenovo.settings.peripheral;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.Switch;
-import android.util.Log;
 
 import android.preference.PreferenceManager;
 import androidx.preference.ListPreference;
-import androidx.preference.Preference;
-import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.PreferenceFragment;
 import androidx.preference.SwitchPreference;
-import com.android.settingslib.widget.MainSwitchPreference;
 
 import com.lenovo.settings.R;
 
@@ -27,6 +21,7 @@ public class StylusSettingsFragment extends PreferenceFragment implements
 
     private static final String TAG = "LenovoPeripheralManagerPenUtils";
     private static final String STYLUS_KEY = "stylus_switch_key";
+    private static final String STYLUS_REFRESH_RATE_KEY = "stylus_refresh_rate_key";
 
     private SharedPreferences mStylusPreference;
 
@@ -36,9 +31,14 @@ public class StylusSettingsFragment extends PreferenceFragment implements
 
         mStylusPreference = PreferenceManager.getDefaultSharedPreferences(getContext());
         SwitchPreference switchPreference = (SwitchPreference) findPreference(STYLUS_KEY);
+        ListPreference refreshRatePreference = findPreference(STYLUS_REFRESH_RATE_KEY);
 
         switchPreference.setChecked(mStylusPreference.getBoolean(STYLUS_KEY, false));
         switchPreference.setEnabled(true);
+        refreshRatePreference.setValue(
+                mStylusPreference.getString(STYLUS_REFRESH_RATE_KEY, "120"));
+        refreshRatePreference.setSummaryProvider(
+                ListPreference.SimpleSummaryProvider.getInstance());
     }
 
     @Override
