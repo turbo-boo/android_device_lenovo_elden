@@ -23,7 +23,8 @@ PRODUCT_MANUFACTURER := lenovo
 
 PRODUCT_PACKAGES += \
     EldenFrameworkOverlay \
-    EldenSettingsOverlay
+    EldenSettingsOverlay \
+    EldenSystemUIOverlay
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc=$(call normalize-path-list, "Lenovo TB322FC_PRC TB322FC 15 AQ3A.250129.001 ZUXOS_1.1.11.120_250727_PRC user $(BUILD_VERSION_TAGS)")
