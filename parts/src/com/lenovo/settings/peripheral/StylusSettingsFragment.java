@@ -9,14 +9,15 @@ package com.lenovo.settings.peripheral;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
-import android.preference.PreferenceManager;
 import androidx.preference.ListPreference;
-import androidx.preference.PreferenceFragment;
-import androidx.preference.SwitchPreference;
+import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreferenceCompat;
+
+import com.android.settingslib.widget.SettingsBasePreferenceFragment;
 
 import com.lenovo.settings.R;
 
-public class StylusSettingsFragment extends PreferenceFragment implements
+public class StylusSettingsFragment extends SettingsBasePreferenceFragment implements
         SharedPreferences.OnSharedPreferenceChangeListener {
 
     private static final String TAG = "LenovoPeripheralManagerPenUtils";
@@ -27,10 +28,10 @@ public class StylusSettingsFragment extends PreferenceFragment implements
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        addPreferencesFromResource(R.xml.stylus_settings);
+        setPreferencesFromResource(R.xml.stylus_settings, rootKey);
 
         mStylusPreference = PreferenceManager.getDefaultSharedPreferences(getContext());
-        SwitchPreference switchPreference = (SwitchPreference) findPreference(STYLUS_KEY);
+        SwitchPreferenceCompat switchPreference = findPreference(STYLUS_KEY);
         ListPreference refreshRatePreference = findPreference(STYLUS_REFRESH_RATE_KEY);
 
         switchPreference.setChecked(mStylusPreference.getBoolean(STYLUS_KEY, false));
