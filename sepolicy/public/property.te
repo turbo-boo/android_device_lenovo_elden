@@ -1,3 +1,6 @@
 # Lenovo's vibrator implementation consumes this system-owned compatibility
 # property from the vendor partition.
 system_public_prop(vendor_persist_vibrator_prop)
+
+# Lenovo's battery HAL reads this system-owned diagnostic switch.
+system_public_prop(vendor_battery_debug_prop)

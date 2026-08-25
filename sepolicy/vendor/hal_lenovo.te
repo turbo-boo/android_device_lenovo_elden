@@ -73,7 +73,7 @@ hal_attribute_hwservice(hal_lenovousb, hal_lenovousb_hwservice)
 binder_call(hal_lenovousb_server, servicemanager)
 
 # Battery diagnostics are controlled by a stock persistent debug property.
-get_prop(hal_lenovobattery_default, persist_debug_prop)
+get_prop(hal_lenovobattery_default, vendor_battery_debug_prop)
 
 # Stock policy exposes every Lenovo HAL to the framework and Lenovo system apps.
 hal_client_domain(dumpstate, hal_lenovobattery)

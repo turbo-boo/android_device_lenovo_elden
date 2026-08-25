@@ -13,3 +13,6 @@ persist.lenovo.camera.autoframing.switcher          u:object_r:exported_camera_p
 # Vibrator controls shared by the framework and stock vendor implementation.
 persist.sys.disable.vibrator                        u:object_r:vendor_persist_vibrator_prop:s0
 persist.vendor.vibrate.pkg                          u:object_r:vendor_persist_vibrator_prop:s0
+
+# Battery diagnostics consumed by the stock Lenovo HAL.
+persist.debug.zui_battery_debug                     u:object_r:vendor_battery_debug_prop:s0
