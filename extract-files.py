@@ -225,6 +225,16 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/lib64/c2.dolby.hevc.dec.so',
     ): blob_fixup()
         .add_needed('libcodec2_shim.so'),
+    (
+        'vendor/lib64/vendor.qti.hardware.vibratorOL.impl.so',
+    ): blob_fixup()
+        # Lenovo's compose() sleeps for the total primitive duration before it
+        # submits the effect. Skip only that pre-delay while retaining the
+        # vendor dual-motor and calibration implementation.
+        .sig_replace(
+            '97 07 00 71 E6 00 00 54 FC 00 00 34 00 7D 80 52',
+            '09 00 00 14'
+        ),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
