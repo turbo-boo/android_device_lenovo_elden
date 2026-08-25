@@ -234,6 +234,21 @@ blob_fixups: blob_fixups_user_type = {
         .sig_replace(
             '97 07 00 71 E6 00 00 54 FC 00 00 34 00 7D 80 52',
             '09 00 00 14'
+        )
+        # Both motor paths report a hard-coded 100 ms through the same output.
+        # Keep playing the backup motor, but normalize the result only once
+        # after both effect streams have been submitted.
+        .sig_replace(
+            '61 02 11 32 E0 03 15 AA 02 00 80 12 E3 03 14 AA',
+            '61 02 11 32 E0 03 15 AA 02 00 80 12 E3 03 1F AA'
+        )
+        # play() reports 100 ms for every uploaded FF_PERIODIC primitive even
+        # though getPrimitiveDuration() advertises primitive + 50 ms. Return
+        # that same advertised duration so composition pacing matches the
+        # waveform duration instead of stretching every primitive to 100 ms.
+        .sig_replace(
+            '40 01 00 34 C1 FF FF B0 21 D8 2C 91 C2 FF FF B0 42 84 32 91',
+            '1F 20 03 D5 68 CA 00 11 14 01 00 B4 88 02 00 F9 06 00 00 14'
         ),
 }  # fmt: skip
 
