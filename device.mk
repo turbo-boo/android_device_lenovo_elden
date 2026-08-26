@@ -181,8 +181,7 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.demura-service
 
 PRODUCT_COPY_FILES += \
-    hardware/qcom-caf/sm8750/display/core/config/snapdragon_color_libs_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/snapdragon_color_libs_config.xml \
-    $(LOCAL_PATH)/configs/display/display_id_4630946261688083603.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946261688083603.xml
+    hardware/qcom-caf/sm8750/display/core/config/snapdragon_color_libs_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/snapdragon_color_libs_config.xml
 
 PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \

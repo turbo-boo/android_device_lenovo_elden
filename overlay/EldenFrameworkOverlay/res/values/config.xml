@@ -6,8 +6,6 @@
 <resources>
     <!-- The panel and HWC expose 165 Hz; use it as the default policy ceiling. -->
     <integer name="config_defaultRefreshRate">0</integer>
-    <!-- Keep the idle policy from selecting the panel's 30 Hz mode. -->
-    <integer name="config_defaultMinRefreshRate">60</integer>
     <integer name="config_defaultPeakRefreshRate">165</integer>
 
     <!-- Stock FrameworksResCommon_Sys overlay enables the ambient-light curve. -->
