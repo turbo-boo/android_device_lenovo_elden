@@ -31,7 +31,7 @@ AB_OTA_PARTITIONS := \
     system_dlkm \
     vbmeta \
     vbmeta_system \
-    vbmeta_vendor \
+    recovery \
     vendor \
     vendor_dlkm
 
