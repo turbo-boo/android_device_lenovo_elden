@@ -52,7 +52,7 @@ TARGET_USES_UEFI := true
 
 # Display
 TARGET_SCREEN_DENSITY := 440
-$(call soong_config_set,qtidisplay,prebuilt_composer,true)
+$(call soong_config_set_bool,qtidisplay,prebuilt_composer,true)
 
 # Assert
 TARGET_OTA_ASSERT_DEVICE := elden,elden_prc,TB322FC

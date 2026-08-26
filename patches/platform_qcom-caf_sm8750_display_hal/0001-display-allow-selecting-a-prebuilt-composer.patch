@@ -6,7 +6,7 @@ index f6d5e3e..97d3aa0 100644
  cc_binary {
      name: "vendor.qti.hardware.display.composer-service",
 +    enabled: select(soong_config_variable("qtidisplay", "prebuilt_composer"), {
-+        "true": false,
++        true: false,
 +        default: true,
 +    }),
      defaults: [
