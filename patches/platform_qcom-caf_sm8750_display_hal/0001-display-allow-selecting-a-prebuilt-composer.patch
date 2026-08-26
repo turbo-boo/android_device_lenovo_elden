@@ -1,0 +1,32 @@
+diff --git a/composer/Android.bp b/composer/Android.bp
+index f6d5e3e..97d3aa0 100644
+--- a/composer/Android.bp
++++ b/composer/Android.bp
+@@ -80,3 +80,7 @@ cc_defaults {
+ cc_binary {
+     name: "vendor.qti.hardware.display.composer-service",
++    enabled: select(soong_config_variable("qtidisplay", "prebuilt_composer"), {
++        "true": false,
++        default: true,
++    }),
+     defaults: [
+diff --git a/config/display-modules.mk b/config/display-modules.mk
+index 229ceb2..3c5d242 100644
+--- a/config/display-modules.mk
++++ b/config/display-modules.mk
+@@ -1,9 +1,12 @@
+-DISPLAY_MODULES_HARDWARE:= vendor.qti.hardware.display.composer-service \
+-                        android.hardware.graphics.mapper@4.0-impl-qti-display \
++DISPLAY_MODULES_HARDWARE:= android.hardware.graphics.mapper@4.0-impl-qti-display \
+                         vendor.qti.hardware.display.mapper@4.0.vendor \
+                         vendor.qti.hardware.display.allocator-service \
+                         vendor.qti.hardware.display.snapalloc-impl
+-
++
++ifneq ($(TARGET_USES_PREBUILT_DISPLAY_COMPOSER),true)
++    DISPLAY_MODULES_HARDWARE += vendor.qti.hardware.display.composer-service
++endif
++
+ ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+     DISPLAY_MODULES_HARDWARE += libcomposertestservice
+ endif
