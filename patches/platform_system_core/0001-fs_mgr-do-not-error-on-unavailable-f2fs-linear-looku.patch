@@ -1,0 +1,24 @@
+diff --git a/fs_mgr/fs_mgr.cpp b/fs_mgr/fs_mgr.cpp
+index 45bb756..8a7c6f9 100644
+--- a/fs_mgr/fs_mgr.cpp
++++ b/fs_mgr/fs_mgr.cpp
+@@ -199,4 +199,11 @@ static const char* get_disable_linear_lookup_option(void) {
+     if (!android::base::ReadFileToString(SYSFS_F2FS_LINEAR_LOOKUP, &linear_lookup_support)) {
+-        PERROR << "Failed to open " << SYSFS_F2FS_LINEAR_LOOKUP;
++        const int saved_errno = errno;
++        if (saved_errno == ENOENT) {
++            LINFO << SYSFS_F2FS_LINEAR_LOOKUP
++                  << " is not exposed by the kernel; using the fsck.f2fs default";
++        } else {
++            errno = saved_errno;
++            PERROR << "Failed to open " << SYSFS_F2FS_LINEAR_LOOKUP;
++        }
+         return nullptr;
+     }
+@@ -204,4 +211,5 @@ static const char* get_disable_linear_lookup_option(void) {
+     if (android::base::Trim(linear_lookup_support) != "supported") {
+-        PERROR << "Current f2fs linear_lookup not supported by kernel";
++        LINFO << "Current f2fs linear_lookup is not supported by the kernel; using the "
++                 "fsck.f2fs default";
+         return nullptr;
+     }
