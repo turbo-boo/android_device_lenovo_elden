@@ -61,15 +61,19 @@ on property:twrp.modules.loaded=true
     wait /sys/kernel/boot_adsp/ssr
     write /sys/kernel/boot_adsp/ssr 1
 
-    # sec_nvm requires persist partition.
-    mkdir /mnt/vendor/persist 0660 system system
+    # TWRP requires a top-level mount point for partition management and
+    # settings storage. Qualcomm services use the vendor persist path.
+    mkdir /persist 0770 root system
+    mount ext4 /dev/block/bootdevice/by-name/persist /persist
+    mkdir /mnt/vendor/persist 0770 root system
+    mount none /persist /mnt/vendor/persist bind
+
     mkdir /mnt/vendor/persist/secnvm 0770 system system
     mkdir /mnt/vendor/persist/spudc 0770 system system
     mkdir /mnt/vendor/spunvm 0660 system system
 
     mkdir /mnt/vendor/persist/iar_db 0770 system system
 
-    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist
     mount vfat /dev/block/bootdevice/by-name/spunvm /mnt/vendor/spunvm
 
     start vendor.qti.vibrator
