@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<displayConfiguration>
+    <refreshRate>
+        <refreshRateZoneProfiles>
+            <refreshRateZoneProfile id="elden_default">
+                <refreshRateRange>
+                    <minimum>60</minimum>
+                    <maximum>165</maximum>
+                </refreshRateRange>
+            </refreshRateZoneProfile>
+        </refreshRateZoneProfiles>
+    </refreshRate>
+</displayConfiguration>

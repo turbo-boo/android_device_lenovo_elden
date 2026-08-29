@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<layouts>
+    <layout>
+        <state>-1</state>
+        <display enabled="true" defaultDisplay="true" refreshRateZoneId="elden_default">
+            <address>4630946261688083603</address>
+        </display>
+    </layout>
+</layouts>

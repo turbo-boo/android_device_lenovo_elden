@@ -4,7 +4,7 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- The panel and HWC expose 165 Hz; use it as the default policy ceiling. -->
+    <!-- Let DisplayModeDirector select the active rate within the device range. -->
     <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">165</integer>
 
