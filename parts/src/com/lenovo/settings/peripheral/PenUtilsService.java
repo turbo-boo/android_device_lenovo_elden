@@ -12,13 +12,17 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.database.ContentObserver;
+import android.graphics.PixelFormat;
 import android.hardware.input.InputManager;
 import android.hardware.input.InputManager.InputDeviceListener;
 import android.os.Handler;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.InputDevice;
+import android.view.View;
+import android.view.WindowManager;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -41,6 +45,8 @@ public class PenUtilsService extends Service {
     private static final String PEN_OVERRIDE_ACTIVE_KEY = "stylus_refresh_override_active";
     private static final String SAVED_PEAK_RATE_PRESENT_KEY = "stylus_saved_peak_rate_present";
     private static final String SAVED_PEAK_RATE_KEY = "stylus_saved_peak_rate";
+    private static final int REFRESH_RATE_RETRY_DELAY_MS = 1000;
+    private static final int REFRESH_RATE_MAX_RETRIES = 5;
 
     private static boolean mIsPenModeEnabled;
     private static boolean mIsPenModeForced;
@@ -51,25 +57,10 @@ public class PenUtilsService extends Service {
 
     private LineageHardwareManager mHardwareManager;
     private boolean mPenConstraintsActive;
-    private float mAppliedPeakRefreshRate = Float.NaN;
-
-    private final ContentObserver mPeakRefreshRateObserver = new ContentObserver(
-            new Handler()) {
-        @Override
-        public void onChange(boolean selfChange) {
-            if (!mPenConstraintsActive) {
-                return;
-            }
-
-            float currentRate = getCurrentPeakRefreshRate();
-            if (Float.compare(currentRate, mAppliedPeakRefreshRate) == 0) {
-                return;
-            }
-
-            saveUserPeakRefreshRate();
-            applyPenConstraints();
-        }
-    };
+    private Handler mHandler;
+    private WindowManager mWindowManager;
+    private View mRefreshRateWindow;
+    private int mRefreshRateRetryCount;
 
     private final ContentObserver mHighTouchPollingRateObserver = new ContentObserver(
             new Handler()) {
@@ -91,9 +82,9 @@ public class PenUtilsService extends Service {
         mSharedPrefs.registerOnSharedPreferenceChangeListener(mSharedPrefsListener);
         mIsPenModeForced = mSharedPrefs.getBoolean(STYLUS_KEY, false);
         mHardwareManager = LineageHardwareManager.getInstance(this);
-        getContentResolver().registerContentObserver(
-                Settings.System.getUriFor(Settings.System.PEAK_REFRESH_RATE), false,
-                mPeakRefreshRateObserver);
+        mHandler = new Handler(getMainLooper());
+        mWindowManager = getSystemService(WindowManager.class);
+        migrateLegacyRefreshRateOverride();
         getContentResolver().registerContentObserver(
                 LineageSettings.System.getUriFor(
                         LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE), false,
@@ -113,7 +104,6 @@ public class PenUtilsService extends Service {
         restorePenConstraints();
         mInputManager.unregisterInputDeviceListener(mInputDeviceListener);
         mSharedPrefs.unregisterOnSharedPreferenceChangeListener(mSharedPrefsListener);
-        getContentResolver().unregisterContentObserver(mPeakRefreshRateObserver);
         getContentResolver().unregisterContentObserver(mHighTouchPollingRateObserver);
         super.onDestroy();
     }
@@ -184,37 +174,6 @@ public class PenUtilsService extends Service {
         }
     }
 
-    private float getCurrentPeakRefreshRate() {
-        return Settings.System.getFloat(getContentResolver(),
-                Settings.System.PEAK_REFRESH_RATE, Float.POSITIVE_INFINITY);
-    }
-
-    private void saveUserPeakRefreshRate() {
-        String peakRate = Settings.System.getString(getContentResolver(),
-                Settings.System.PEAK_REFRESH_RATE);
-        SharedPreferences.Editor editor = mSharedPrefs.edit()
-                .putBoolean(SAVED_PEAK_RATE_PRESENT_KEY, peakRate != null);
-        if (peakRate == null) {
-            editor.remove(SAVED_PEAK_RATE_KEY);
-        } else {
-            editor.putString(SAVED_PEAK_RATE_KEY, peakRate);
-        }
-        editor.apply();
-    }
-
-    private float getSavedUserPeakRefreshRate() {
-        if (!mSharedPrefs.getBoolean(SAVED_PEAK_RATE_PRESENT_KEY, false)) {
-            return Float.POSITIVE_INFINITY;
-        }
-
-        String value = mSharedPrefs.getString(SAVED_PEAK_RATE_KEY, "Infinity");
-        try {
-            return Float.parseFloat(value);
-        } catch (NumberFormatException e) {
-            return Float.POSITIVE_INFINITY;
-        }
-    }
-
     private void setHighTouchPollingRate(boolean enabled) {
         if (mHardwareManager.isSupported(
                 LineageHardwareManager.FEATURE_HIGH_TOUCH_POLLING_RATE)) {
@@ -230,41 +189,32 @@ public class PenUtilsService extends Service {
             return;
         }
 
-        if (!mSharedPrefs.getBoolean(PEN_OVERRIDE_ACTIVE_KEY, false)) {
-            saveUserPeakRefreshRate();
-            mSharedPrefs.edit().putBoolean(PEN_OVERRIDE_ACTIVE_KEY, true).apply();
-        }
-
         mPenConstraintsActive = true;
-        float userPeakRefreshRate = getSavedUserPeakRefreshRate();
-        mAppliedPeakRefreshRate = Math.min(userPeakRefreshRate, refreshRateLimit);
-        if (Float.compare(getCurrentPeakRefreshRate(), mAppliedPeakRefreshRate) != 0) {
-            Settings.System.putFloat(getContentResolver(),
-                    Settings.System.PEAK_REFRESH_RATE, mAppliedPeakRefreshRate);
-        }
+        applyRefreshRateLimit(refreshRateLimit);
         setHighTouchPollingRate(false);
     }
 
     private void restorePenConstraints() {
-        if (!mSharedPrefs.getBoolean(PEN_OVERRIDE_ACTIVE_KEY, false)) {
-            mPenConstraintsActive = false;
-            mAppliedPeakRefreshRate = Float.NaN;
-            return;
-        }
-
         mPenConstraintsActive = false;
-        mAppliedPeakRefreshRate = Float.NaN;
-        boolean peakRateWasPresent = mSharedPrefs.getBoolean(
-                SAVED_PEAK_RATE_PRESENT_KEY, false);
-        String savedPeakRate = peakRateWasPresent
-                ? mSharedPrefs.getString(SAVED_PEAK_RATE_KEY, null) : null;
-        Settings.System.putString(getContentResolver(),
-                Settings.System.PEAK_REFRESH_RATE, savedPeakRate);
+        mHandler.removeCallbacks(mRefreshRateRetry);
+        mRefreshRateRetryCount = 0;
+        removeRefreshRateLimit();
 
         boolean highTouchPollingRateEnabled = LineageSettings.System.getInt(
                 getContentResolver(),
                 LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE, 0) != 0;
         setHighTouchPollingRate(highTouchPollingRateEnabled);
+    }
+
+    private void migrateLegacyRefreshRateOverride() {
+        if (mSharedPrefs.getBoolean(PEN_OVERRIDE_ACTIVE_KEY, false)) {
+            boolean peakRateWasPresent = mSharedPrefs.getBoolean(
+                    SAVED_PEAK_RATE_PRESENT_KEY, false);
+            String savedPeakRate = peakRateWasPresent
+                    ? mSharedPrefs.getString(SAVED_PEAK_RATE_KEY, null) : null;
+            Settings.System.putString(getContentResolver(),
+                    Settings.System.PEAK_REFRESH_RATE, savedPeakRate);
+        }
 
         mSharedPrefs.edit()
                 .remove(PEN_OVERRIDE_ACTIVE_KEY)
@@ -272,6 +222,72 @@ public class PenUtilsService extends Service {
                 .remove(SAVED_PEAK_RATE_KEY)
                 .apply();
     }
+
+    private void applyRefreshRateLimit(int refreshRateLimit) {
+        if (mRefreshRateWindow == null) {
+            mRefreshRateWindow = new View(this);
+            mRefreshRateWindow.setImportantForAccessibility(
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+
+        WindowManager.LayoutParams params = createRefreshRateWindowParams(refreshRateLimit);
+        try {
+            if (mRefreshRateWindow.isAttachedToWindow()) {
+                mWindowManager.updateViewLayout(mRefreshRateWindow, params);
+            } else {
+                mWindowManager.addView(mRefreshRateWindow, params);
+            }
+            mRefreshRateRetryCount = 0;
+            mHandler.removeCallbacks(mRefreshRateRetry);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Unable to apply temporary pen refresh rate limit", e);
+            scheduleRefreshRateRetry();
+        }
+    }
+
+    private WindowManager.LayoutParams createRefreshRateWindowParams(int refreshRateLimit) {
+        WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                1,
+                1,
+                WindowManager.LayoutParams.TYPE_SYSTEM_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSPARENT);
+        params.gravity = Gravity.TOP | Gravity.LEFT;
+        params.x = -1;
+        params.y = -1;
+        params.preferredMaxDisplayRefreshRate = refreshRateLimit;
+        params.setTitle("LenovoParts pen refresh rate limit");
+        return params;
+    }
+
+    private void removeRefreshRateLimit() {
+        if (mRefreshRateWindow != null && mRefreshRateWindow.isAttachedToWindow()) {
+            try {
+                mWindowManager.removeViewImmediate(mRefreshRateWindow);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Unable to remove temporary pen refresh rate limit", e);
+            }
+        }
+        mRefreshRateWindow = null;
+    }
+
+    private void scheduleRefreshRateRetry() {
+        if (!mPenConstraintsActive || mRefreshRateRetryCount >= REFRESH_RATE_MAX_RETRIES) {
+            return;
+        }
+        mRefreshRateRetryCount++;
+        mHandler.removeCallbacks(mRefreshRateRetry);
+        mHandler.postDelayed(mRefreshRateRetry, REFRESH_RATE_RETRY_DELAY_MS);
+    }
+
+    private final Runnable mRefreshRateRetry = () -> {
+        if (mPenConstraintsActive) {
+            applyRefreshRateLimit(getPenRefreshRateLimit());
+        }
+    };
 
     private InputDeviceListener mInputDeviceListener = new InputDeviceListener() {
         @Override
