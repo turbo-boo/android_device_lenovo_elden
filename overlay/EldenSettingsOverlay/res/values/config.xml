@@ -5,4 +5,7 @@
 -->
 <resources>
     <bool name="config_show_smooth_display">true</bool>
+
+    <!-- The vibrator supports amplitude control and three framework intensity levels. -->
+    <integer name="config_vibration_supported_intensity_levels">3</integer>
 </resources>
