@@ -2737,7 +2737,6 @@ vendor/lib64/vendor.aac.hardware.richtap.vibrator-V1-ndk_platform.so
 vendor/lib64/vendor.qti.hardware.vibrator_dual.device-V1-ndk.so
 vendor/lib64/vendor.qti.hardware.vibrator.impl.so
 vendor/lib64/vendor.qti.hardware.vibratorCL.impl.so
-vendor/lib64/vendor.qti.hardware.vibratorOL.impl.so
 vendor/lib64/vendor.qti.hardware.vibratorSel.impl.so
 
 # Video
