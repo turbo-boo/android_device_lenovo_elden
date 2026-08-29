@@ -18,3 +18,7 @@ genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qco
 
 # Wakeup statistics for the SPI peripheral, matching the stock policy.
 genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a90000.spi/spi_master/spi0/spi0.0/wakeup u:object_r:sysfs_wakeup:s0
+
+# AW8697 calibration persistence nodes used by the vibrator HAL.
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-2/2-005a/leds/vibrator_l/f0_save u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-2/2-005b/leds/vibrator_r/f0_save u:object_r:sysfs_vibrator:s0
