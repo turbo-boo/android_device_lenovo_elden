@@ -8,9 +8,12 @@
     <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">165</integer>
 
-    <!-- Stock FrameworksResCommon_Sys overlay enables the ambient-light curve. -->
+    <!--
+         Preserve the existing dark-room response, then use physical luminance targets derived
+         from the Asphalt curve and the stock Elden panel calibration. HBM is requested only at
+         10000 lux, matching the panel's display-device configuration.
+    -->
     <bool name="config_automatic_brightness_available">true</bool>
-    <!-- Permit the dark-room curve to go below the stock 10/255 floor. -->
     <integer name="config_screenBrightnessSettingMinimum">1</integer>
     <integer-array name="config_autoBrightnessLevels">
         <item>1</item>
@@ -23,20 +26,21 @@
         <item>20</item>
         <item>25</item>
         <item>30</item>
-        <item>40</item>
-        <item>50</item>
         <item>60</item>
-        <item>75</item>
         <item>90</item>
-        <item>100</item>
-        <item>125</item>
         <item>150</item>
-        <item>180</item>
         <item>200</item>
-        <item>210</item>
-        <item>230</item>
-        <item>245</item>
-        <item>255</item>
+        <item>350</item>
+        <item>450</item>
+        <item>550</item>
+        <item>720</item>
+        <item>950</item>
+        <item>1100</item>
+        <item>1500</item>
+        <item>2000</item>
+        <item>2500</item>
+        <item>5000</item>
+        <item>10000</item>
     </integer-array>
     <integer-array name="config_autoBrightnessLcdBacklightValues">
         <item>2</item>
@@ -50,21 +54,50 @@
         <item>27</item>
         <item>32</item>
         <item>36</item>
-        <item>45</item>
-        <item>54</item>
-        <item>63</item>
-        <item>77</item>
-        <item>90</item>
-        <item>99</item>
-        <item>122</item>
-        <item>144</item>
-        <item>166</item>
-        <item>183</item>
-        <item>200</item>
-        <item>224</item>
-        <item>243</item>
+        <item>44</item>
+        <item>44</item>
+        <item>46</item>
+        <item>53</item>
+        <item>62</item>
+        <item>70</item>
+        <item>76</item>
+        <item>83</item>
+        <item>87</item>
+        <item>92</item>
+        <item>97</item>
+        <item>107</item>
+        <item>111</item>
+        <item>130</item>
         <item>255</item>
     </integer-array>
+    <array name="config_autoBrightnessDisplayValuesNits">
+        <item>1.927</item>
+        <item>2.776</item>
+        <item>3.625</item>
+        <item>4.947</item>
+        <item>6.396</item>
+        <item>9.761</item>
+        <item>15.791</item>
+        <item>23.938</item>
+        <item>31.875</item>
+        <item>42.848</item>
+        <item>52.532</item>
+        <item>80.000</item>
+        <item>80.000</item>
+        <item>85.000</item>
+        <item>110.000</item>
+        <item>140.000</item>
+        <item>180.000</item>
+        <item>210.000</item>
+        <item>250.000</item>
+        <item>280.000</item>
+        <item>320.000</item>
+        <item>353.000</item>
+        <item>440.000</item>
+        <item>480.000</item>
+        <item>650.000</item>
+        <item>782.000</item>
+    </array>
 
     <bool name="config_showNavigationBar">true</bool>
 
