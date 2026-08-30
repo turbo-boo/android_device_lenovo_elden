@@ -56,7 +56,6 @@ $(call soong_config_set_bool,qtidisplay,prebuilt_composer,true)
 
 # Vibrator
 $(call soong_config_set_bool,qti_vibrator,elden_extensions,true)
-$(call soong_config_set_bool,qti_vibrator,use_effect_stream,true)
 
 # Assert
 TARGET_OTA_ASSERT_DEVICE := elden,elden_prc,TB322FC

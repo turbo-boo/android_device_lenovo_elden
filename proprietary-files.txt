@@ -2724,7 +2724,6 @@ vendor/firmware/ffu_config.txt
 odm/etc/aac_richtap_l.config
 odm/etc/aac_richtap_r.config
 vendor/bin/hw/vendor.qti.hardware.vibrator_dual@1.0-service
-vendor/bin/hw/vendor.qti.hardware.vibrator.service
 vendor/etc/init/vendor.qti.hardware.vibrator_dual@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.vibrator.service.rc
 vendor/etc/vintf/manifest/vendor.qti.hardware.vibrator_dual.xml
@@ -2735,9 +2734,7 @@ vendor/lib64/libqtivibratoreffect.so
 vendor/lib64/libqtivibratoreffectoffload.so
 vendor/lib64/vendor.aac.hardware.richtap.vibrator-V1-ndk_platform.so
 vendor/lib64/vendor.qti.hardware.vibrator_dual.device-V1-ndk.so
-vendor/lib64/vendor.qti.hardware.vibrator.impl.so
 vendor/lib64/vendor.qti.hardware.vibratorCL.impl.so
-vendor/lib64/vendor.qti.hardware.vibratorSel.impl.so
 
 # Video
 vendor/lib64/libstreamparser.so
