@@ -145,10 +145,6 @@ on boot
     chmod 0660 /sys/devices/platform/soc/990000.spi/spi_master/spi0/spi0.0/trusted_touch_enable
     chown system /sys/devices/system/cpu/hyp_core_ctl/enable
     chown system /sys/devices/system/cpu/hyp_core_ctl/hcc_min_freq
-    # Bypass charging (battery maintenance)
-    chown system system /sys/class/power_supply/battery/battery_maintenance20
-    chmod 0660 /sys/class/power_supply/battery/battery_maintenance20
-
 #camera property start
 on property:vendor.lenovocamera.packagename.client=*
      setprop vendor.camera.packagename.client ${vendor.lenovocamera.packagename.client}

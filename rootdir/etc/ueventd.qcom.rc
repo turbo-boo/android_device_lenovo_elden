@@ -62,6 +62,9 @@
 #Import rc file
 import /vendor/etc/ueventd.qcom.userdebug.rc
 
+# Bypass charging (battery maintenance)
+/sys/class/power_supply/battery battery_maintenance20 0660 system system
+
 
 # Firmware directory Path
 # Below macro will be read by uevent and path will
