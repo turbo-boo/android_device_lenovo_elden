@@ -1,0 +1,40 @@
+diff --git a/aidl/VibratorOL/Vibrator.cpp b/aidl/VibratorOL/Vibrator.cpp
+--- a/aidl/VibratorOL/Vibrator.cpp
++++ b/aidl/VibratorOL/Vibrator.cpp
+@@ -70,6 +70,9 @@
+ #ifdef ELDEN_VIBRATOR_EXTENSIONS
+ /* The Elden kernel uses the stock effect-number aliases for FF_CUSTOM. */
+ static int16_t mapKernelEffectId(int effectId) {
++    /* No stock pattern exists for TEXTURE_TICK; use the framework fallback. */
++    if (effectId == static_cast<int>(Effect::TEXTURE_TICK))
++        return static_cast<int16_t>(Effect::TICK);
+     if (effectId == 4 || effectId > MAX_STOCK_EFFECT_ID)
+         return 3;
+     return effectId > 1 ? effectId : 1;
+@@ -1165,7 +1167,12 @@
+     }
+ #ifndef USE_EFFECT_STREAM
+     else {
++#ifdef ELDEN_VIBRATOR_EXTENSIONS
++         if ((effect < Effect::CLICK || effect > Effect::HEAVY_CLICK) &&
++             effect != Effect::TEXTURE_TICK)
++#else
+          if (effect < Effect::CLICK || effect > Effect::HEAVY_CLICK)
++#endif
+              return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+     }
+ #endif
+@@ -1210,8 +1217,13 @@
+             return ndk::ScopedAStatus::ok();
+         }
+ #ifndef USE_EFFECT_STREAM
++#ifdef ELDEN_VIBRATOR_EXTENSIONS
++        *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
++                         Effect::POP, Effect::HEAVY_CLICK, Effect::TEXTURE_TICK};
++#else
+         *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
+                          Effect::POP, Effect::HEAVY_CLICK};
++#endif
+ #else
+     for (int32_t effectId = static_cast<int32_t>(Effect::CLICK);
+          effectId <= static_cast<int32_t>(Effect::TEXTURE_TICK);
