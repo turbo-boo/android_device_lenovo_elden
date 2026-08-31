@@ -17,4 +17,6 @@
 
     <!-- Charging control -->
     <string name="bypass_qs_tile">Bypass charging</string>
+    <string name="bypass_charging_summary">Power the device from the connected charger without charging the battery</string>
+    <string name="bypass_charging_error">Couldn\'t change bypass charging</string>
 </resources>
