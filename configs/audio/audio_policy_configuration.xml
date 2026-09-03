@@ -221,7 +221,7 @@
         </module>
 
         <!-- A2DP Input Audio HAL -->
-        <module name="a2dp" halVersion="2.0">
+        <module name="bluetooth" halVersion="2.0">
             <mixPorts>
                 <mixPort name="a2dp input" role="sink">
                     <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"

@@ -203,9 +203,7 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 DEVICE_MANIFEST_SKUS := sun
 DEVICE_MANIFEST_SUN_FILES := \
     $(DEVICE_PATH)/configs/vintf/manifest_sun.xml \
-    vendor/lenovo/elden/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v3.xml \
-    hardware/qcom-caf/sm8750/audio/primary-hal/hal/default/manifest_audiocorehal_default.xml \
-    hardware/qcom-caf/sm8750/audio/primary-hal/hal/effects/audioeffectservice_qti.xml
+    vendor/lenovo/elden/proprietary/vendor/etc/vintf/manifest/vendor.qti.hardware.display.composer-service3_v3.xml
 
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
     $(DEVICE_PATH)/configs/vintf/compatibility_matrix.device.xml \
