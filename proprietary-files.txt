@@ -408,6 +408,9 @@ vendor/lib64/vendor.qti.hardware.bluetooth.xpanprovider-V1-ndk.so
 vendor/lib64/vendor.qti.hardware.bttpi-V3-ndk.so
 
 # Camera
+system/priv-app/ZuiCamera/ZuiCamera.apk;PRESIGNED
+system/priv-app/ZuiCameraAssistant/ZuiCameraAssistant.apk;PRESIGNED
+system/priv-app/ZuiCameraQR/ZuiCameraQR.apk;PRESIGNED
 vendor/bin/hw/vendor.qti.camera.provider-service_64
 vendor/etc/init/vendor.qti.camera.provider-service_64.rc
 vendor/etc/vintf/manifest/vendor.qti.camera.aon-impl.xml
