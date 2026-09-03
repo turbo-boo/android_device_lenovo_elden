@@ -315,30 +315,16 @@ vendor/lib64/qsn2all.bin
 vendor/lib64/qsn3all.bin
 
 # Audio
-vendor/bin/hw/audiohalservice.qti
-vendor/lib64/android.hardware.audio.core-V2-ndk.so:vendor/lib64/android.hardware.audio.core-V2-ndk_stock.so;FIX_SONAME
-vendor/lib64/android.media.audio.common.types-V2-ndk.so:vendor/lib64/android.media.audio.common.types-V2-ndk_stock.so;FIX_SONAME
-vendor/etc/init/audiohalservice_qti.rc
 vendor/etc/models/acd/environment.eai
 vendor/etc/models/acd/event.eai
 vendor/etc/models/acd/music.eai
 vendor/etc/models/acd/speech.eai
-vendor/etc/vintf/manifest/bluetooth_audio.xml
-vendor/etc/vintf/manifest/manifest_audio_qti_services.xml
-vendor/lib64/hw/libaudiocorehal.default.so;DISABLE_DEPS
-vendor/lib64/hw/libaudiocorehal.qti.so;DISABLE_DEPS
-vendor/lib64/hw/libaudioeffecthal.qti.so;DISABLE_DEPS
 vendor/lib64/libadm.so
-vendor/lib64/libagmmixer.so
-vendor/lib64/libarmemlog.so
 vendor/lib64/libar-pal.so
+vendor/lib64/libarmemlog.so
 vendor/lib64/libaudio_log_utils.so
 vendor/lib64/libaudioutils.so:vendor/lib64/libaudioutils_stock.so;FIX_SONAME
 vendor/lib64/libtinyxml2.so:vendor/lib64/libtinyxml2_stock.so;FIX_SONAME
-vendor/lib64/android.hardware.bluetooth.audio-impl.so;DISABLE_DEPS
-vendor/lib64/libaudioserviceexampleimpl.so;DISABLE_DEPS
-vendor/lib64/libaudioplatformconverter.qti.so;DISABLE_DEPS
-vendor/lib64/libbluetooth_audio_session_aidl.so;DISABLE_DEPS
 vendor/lib64/libcapiv2svacnnvendor.so
 vendor/lib64/libcapiv2svarnnvendor.so
 vendor/lib64/libcapiv2udk7vendor.so
@@ -362,52 +348,23 @@ vendor/lib64/vendor.qti.hardware.qasr-V2-ndk.so
 
 # Audio Config
 vendor/etc/HapticsPolicy.xml
-vendor/etc/Hapticsconfig.xml
 vendor/etc/usecaseKvManager.xml
 vendor/etc/audio/audio_module_config_primary.xml
 vendor/etc/audio/sku_sun/audio_policy_configuration.xml
-vendor/etc/audio/sku_sun/audio_effects.conf
 vendor/etc/audio/sku_sun/audio_effects_config_stub.xml
 vendor/etc/audio/sku_sun/audio_effects_config.xml
-vendor/etc/audio/sku_sun/audio_effects.xml
-vendor/etc/audio/sku_sun/mixer_paths_sun_cdp.xml
-vendor/etc/audio/sku_sun/mixer_paths_sun_mtp_wsa883x_qmp.xml
-vendor/etc/audio/sku_sun/mixer_paths_sun_mtp.xml
 vendor/etc/audio/sku_sun/mixer_paths_sun_qrd_sku2.xml
 vendor/etc/audio/sku_sun/mixer_paths_sun_qrd.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_cdp.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_mtp.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_qrd_sku2.xml
 vendor/etc/audio/sku_sun/resourcemanager_sun_qrd.xml
-vendor/etc/audio/sku_sun_qssi/audio_policy_configuration.xml
-vendor/etc/card-defs.xml
-vendor/etc/mem_logger_config.xml
-vendor/etc/microphone_characteristics.xml
 
 # Audio FX modules
-vendor/lib64/soundfx/libaudiopreprocessing.so
-vendor/lib64/soundfx/libbundleaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libbundlewrapper.so
 vendor/lib64/soundfx/libdlbvolaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libdownmix.so
-vendor/lib64/soundfx/libdownmixaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libdynamicsprocessingaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libdynproc.so
-vendor/lib64/soundfx/libeffectproxy.so
-vendor/lib64/soundfx/libhapticgenerator.so;DISABLE_DEPS
 vendor/lib64/soundfx/libswdapaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libldnhncr.so
-vendor/lib64/soundfx/libloudnessenhanceraidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libqcompostprocbundle.so;DISABLE_DEPS
-vendor/lib64/soundfx/libqcomvisualizer.so;DISABLE_DEPS
-vendor/lib64/soundfx/libqcomvoiceprocessing.so;DISABLE_DEPS
-vendor/lib64/soundfx/libvolumelistener.so;DISABLE_DEPS
 vendor/lib64/soundfx/libquasar.so;DISABLE_DEPS
-vendor/lib64/soundfx/libreverbaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libreverbwrapper.so
 vendor/lib64/soundfx/libswgamedapaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libvisualizer.so
-vendor/lib64/soundfx/libvisualizeraidl.so;DISABLE_DEPS
 
 # Bluetooth
 vendor/bin/hw/android.hardware.bluetooth@aidl-service-qti
@@ -2207,7 +2164,6 @@ vendor/lib64/vendor.qti.power.pasrmanager@1.0.so
 vendor/bin/pm-proxy
 vendor/bin/pm-service
 vendor/bin/pm_ioctl_app
-vendor/lib64/libPeripheralStateUtils.so
 vendor/lib64/libperipheral_client.so
 vendor/lib64/libspcom.so
 
