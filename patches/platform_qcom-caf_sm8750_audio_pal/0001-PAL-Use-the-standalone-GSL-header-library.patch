@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Wed, 2 Sep 2026 17:55:00 +0900
+Subject: [PATCH 1/2] PAL: Use the standalone GSL header library
+
+Keep the source PAL build independent from the selected libar-gsl runtime
+implementation.
+
+Change-Id: I063b6d4760806b51db476b84ae39a0f026a43af0
+---
+ Android.bp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Android.bp b/Android.bp
+index 4ea46aa..955be65 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -126,6 +126,7 @@ cc_library_shared {
+         "generated_kernel_headers",
+         "libacdb_headers",
+         "libagm_headers",
++        "libar-gsl-headers",
+         "libarosal_headers",
+         "libarpal_headers",
+         "libarvui_intf_headers",
+-- 
+2.51.0
+
