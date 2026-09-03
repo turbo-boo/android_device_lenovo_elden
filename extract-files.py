@@ -20,6 +20,7 @@ from extract_utils.main import (
 )
 
 namespace_imports = [
+    'device/lenovo/elden',
     'hardware/qcom-caf/wlan',
     'hardware/qcom-caf/wlan/qcwcn',
     'hardware/qcom-caf/sm8750',
@@ -51,21 +52,7 @@ blob_fixups: blob_fixups_user_type = {
             ''
         ),
     (
-        'vendor/lib64/libaudioserviceexampleimpl.so',
-    ): blob_fixup()
-        .replace_needed(
-            'libaudioutils.so',
-            'libaudioutils_stock.so'
-        )
-        .replace_needed(
-            'android.hardware.audio.core-V2-ndk.so',
-            'android.hardware.audio.core-V2-ndk_stock.so'
-        ),
-    (
         'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
-        'vendor/lib64/hw/libaudiocorehal.default.so',
-        'vendor/lib64/hw/libaudiocorehal.qti.so',
-        'vendor/lib64/libaudioplatformconverter.qti.so',
         'vendor/lib64/libqtigefar.so',
     ): blob_fixup()
         .replace_needed(
@@ -73,14 +60,28 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.audio.core-V2-ndk_stock.so'
         ),
     (
-        'vendor/lib64/android.hardware.audio.common-V2-ndk.so',
-        'vendor/lib64/android.hardware.audio.core.sounddose-V1-ndk.so',
-        'vendor/lib64/android.media.soundtrigger.types-V1-ndk.so',
-        'vendor/lib64/hw/libsoundtriggerhal.qti.so',
+        'vendor/lib64/btaudio_offload_if.so',
+        'vendor/lib64/hw/android.hardware.bluetooth.audio-impl-qti.so',
+        'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
+        'vendor/lib64/hw/audio.bluetooth_qti.default.so',
+        'vendor/lib64/libbluetooth_audio_session_aidl_qti.so',
     ): blob_fixup()
         .replace_needed(
-            'android.media.audio.common.types-V2-ndk.so',
-            'android.media.audio.common.types-V2-ndk_stock.so'
+            'android.hardware.bluetooth.audio-V4-ndk.so',
+            'android.hardware.bluetooth.audio-V4-ndk_stock.so'
+    ),
+    (
+        'vendor/lib64/libqtigefar.so',
+        'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
+        'vendor/lib64/soundfx/libswgamedapaidl.so',
+        'vendor/lib64/libsxrservice.so',
+        'vendor/lib64/libqvrservice.so',
+        'vendor/lib64/soundfx/libswdapaidl.so',
+        'vendor/lib64/soundfx/libquasar.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.media.audio.common.types-V3-ndk.so',
+            'android.media.audio.common.types-V3-ndk_stock.so'
         ),
     (
         'vendor/lib64/libwfdmmsrc_proprietary.so',
@@ -178,9 +179,7 @@ blob_fixups: blob_fixups_user_type = {
             'libtensorflowlite_c_stock.so'
         ),
     (
-        'vendor/bin/hw/audiohalservice.qti',
         'vendor/bin/poweropt-service',
-        'vendor/lib64/hw/libaudioeffecthal.qti.so',
         'vendor/lib64/libaodoptfeature.so',
         'vendor/lib64/libapengine.so',
         'vendor/lib64/libcamerapoweroptfeature.so',
