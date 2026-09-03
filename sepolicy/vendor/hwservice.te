@@ -1,6 +1,7 @@
 type hal_lenovobattery_hwservice, hwservice_manager_type, protected_hwservice;
 type hal_lenovodisplay_hwservice, hwservice_manager_type, protected_hwservice;
 type hal_lenovofactory_hwservice, hwservice_manager_type, protected_hwservice;
+type hal_lenovohyperschedule_hwservice, hwservice_manager_type, protected_hwservice;
 type hal_lenovokeyboard_hwservice, hwservice_manager_type, protected_hwservice;
 type hal_lenovomisc_hwservice, hwservice_manager_type, protected_hwservice;
 type hal_lenovoperformance_hwservice, hwservice_manager_type, protected_hwservice;

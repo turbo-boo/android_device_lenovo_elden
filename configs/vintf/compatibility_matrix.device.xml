@@ -279,7 +279,7 @@
     </hal>
     <hal format="aidl" optional="true">
         <name>vendor.lenovo.hardware.battery</name>
-        <version>3</version>
+        <version>5</version>
         <interface>
             <name>IBattery</name>
             <instance>default</instance>
@@ -301,6 +301,15 @@
             <instance>default</instance>
         </interface>
     </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.lenovo.hardware.hyperschedule</name>
+        <version>2</version>
+        <interface>
+            <name>IHyperschedule</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+
     <hal format="aidl" optional="true">
         <name>vendor.lenovo.hardware.keyboard</name>
         <version>1</version>
@@ -327,7 +336,7 @@
     </hal>
     <hal format="aidl" optional="true">
         <name>vendor.lenovo.hardware.touchscreen</name>
-        <version>2</version>
+        <version>3</version>
         <interface>
             <name>ITouchscreen</name>
             <instance>default</instance>

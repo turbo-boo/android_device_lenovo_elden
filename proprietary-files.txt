@@ -1,5 +1,5 @@
 ## All proprietary files from this list, unless pinned and noted otherwise,
-## are from elden (TB322FC_CN_OPEN_USER_Q00041.1_V_ZUXOS_1.1.11.120_ST_250727). 
+## are from elden (TB322FC_CN_OPEN_USER_Q00041.1_W_ZUXOS_1.5.10.259_ST_260611).
 
 # ACDB
 vendor/etc/acdbdata/IDP_UPD/IDP_UPD_acdb_cal.acdb
@@ -1865,6 +1865,7 @@ system_ext/lib64/libimscamera_jni.so;SYMLINK=system_ext/priv-app/ims/lib/arm64/l
 system_ext/lib64/libimsmedia_jni.so;SYMLINK=system_ext/priv-app/ims/lib/arm64/libimsmedia_jni.so
 system_ext/lib64/vendor.qti.ims.datachannelservice-V1-ndk.so
 system_ext/lib64/vendor.qti.ImsRtpService-V1-ndk.so
+system_ext/lib64/vendor.qti.ImsRtpService-V2-ndk.so
 system_ext/lib64/vendor.qti.imsrtpservice@3.0.so
 system_ext/lib64/vendor.qti.imsrtpservice@3.1.so
 vendor/bin/ims-dataservice-daemon
@@ -1975,6 +1976,7 @@ vendor/etc/vintf/manifest/vendor.qti.hardware.lights.service.xml
 vendor/bin/hw/vendor.lenovo.hardware.battery-service
 vendor/bin/hw/vendor.lenovo.hardware.display-service
 vendor/bin/hw/vendor.lenovo.hardware.factory-service
+vendor/bin/hw/vendor.lenovo.hardware.hyperschedule-service
 vendor/bin/hw/vendor.lenovo.hardware.keyboard-service
 vendor/bin/hw/vendor.lenovo.hardware.misc-service
 vendor/bin/hw/vendor.lenovo.hardware.performance-service
@@ -1983,6 +1985,7 @@ vendor/bin/hw/vendor.lenovo.hardware.usb-service
 vendor/etc/init/vendor.lenovo.hardware.battery-service.rc
 vendor/etc/init/vendor.lenovo.hardware.display-service.rc
 vendor/etc/init/vendor.lenovo.hardware.factory-service.rc
+vendor/etc/init/vendor.lenovo.hardware.hyperschedule-service.rc
 vendor/etc/init/vendor.lenovo.hardware.keyboard-service.rc
 vendor/etc/init/vendor.lenovo.hardware.misc-service.rc
 vendor/etc/init/vendor.lenovo.hardware.performance-service.rc
@@ -1991,19 +1994,21 @@ vendor/etc/init/vendor.lenovo.hardware.usb.rc
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.battery-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.display-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.factory-service.xml
+vendor/etc/vintf/manifest/vendor.lenovo.hardware.hyperschedule-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.keyboard-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.misc-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.performance-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.touchscreen-service.xml
 vendor/etc/vintf/manifest/vendor.lenovo.hardware.usb.xml
 vendor/lib64/libLenovoNvram.so
-vendor/lib64/vendor.lenovo.hardware.battery-V3-ndk.so
+vendor/lib64/vendor.lenovo.hardware.battery-V5-ndk.so
 vendor/lib64/vendor.lenovo.hardware.display-V1-ndk.so
 vendor/lib64/vendor.lenovo.hardware.factory-V2-ndk.so
+vendor/lib64/vendor.lenovo.hardware.hyperschedule-V2-ndk.so
 vendor/lib64/vendor.lenovo.hardware.keyboard-V1-ndk.so
 vendor/lib64/vendor.lenovo.hardware.misc-V1-ndk.so
 vendor/lib64/vendor.lenovo.hardware.performance-V1-ndk.so
-vendor/lib64/vendor.lenovo.hardware.touchscreen-V2-ndk.so
+vendor/lib64/vendor.lenovo.hardware.touchscreen-V3-ndk.so
 vendor/lib64/vendor.lenovo.hardware.usb-V1-ndk.so
 
 # Listen
@@ -2204,7 +2209,6 @@ vendor/bin/init.qti.qcv.sh
 vendor/etc/init/init.qti.qcv.rc
 
 # QESDK
-system_ext/app/QesdkSysService/QesdkSysService.apk
 system_ext/etc/vintf/manifest/vendor.qti.qesdsys.service.xml
 vendor/bin/qesdk-manager
 vendor/etc/init/qesdk-manager.rc
@@ -2673,7 +2677,9 @@ vendor/app/TrustZoneAccessService/TrustZoneAccessService.apk
 odm/etc/ueventd.rc
 
 # UFS
-vendor/firmware/SAVONA_V8_TLC_512Gb_UFS41_P05_FW00.bin
+vendor/firmware/SAVONA_V8_TLC_256Gb_UFS41_GENERAL_P20_FW00.bin
+vendor/firmware/SAVONA_V8_TLC_512Gb_UFS41_GENERAL_P20_FW00.bin
+vendor/firmware/SAVONA_V8_TLC_1Tb_UFS41_GENERAL_P20_FW00.bin
 vendor/firmware/ffu_config.txt
 
 # Vibrator

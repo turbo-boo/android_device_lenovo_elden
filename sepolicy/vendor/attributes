@@ -1,6 +1,7 @@
 hal_attribute(lenovobattery)
 hal_attribute(lenovodisplay)
 hal_attribute(lenovofactory)
+hal_attribute(lenovohyperschedule)
 hal_attribute(lenovokeyboard)
 hal_attribute(lenovomisc)
 hal_attribute(lenovoperformance)
