@@ -19,4 +19,11 @@
     <string name="bypass_qs_tile">Bypass charging</string>
     <string name="bypass_charging_summary">Power the device from the connected charger without charging the battery</string>
     <string name="bypass_charging_error">Couldn\'t change bypass charging</string>
+
+    <!-- Dolby Atmos -->
+    <string name="dolby_title">Dolby Atmos</string>
+    <string name="dolby_master_title">Dolby audio</string>
+    <string name="dolby_master_summary">Enable Dolby audio processing</string>
+    <string name="dolby_profile_title">Sound profile</string>
+    <string name="dolby_unavailable">Dolby is unavailable on this device</string>
 </resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/dolby_title">
+
+    <SwitchPreferenceCompat
+        android:key="dolby_master"
+        android:persistent="false"
+        android:defaultValue="true"
+        android:title="@string/dolby_master_title"
+        android:summary="@string/dolby_master_summary"/>
+
+    <ListPreference
+        android:key="dolby_profile"
+        android:persistent="false"
+        android:defaultValue="0"
+        android:entries="@array/dolby_profile_entries"
+        android:entryValues="@array/dolby_profile_values"
+        android:title="@string/dolby_profile_title"/>
+
+</PreferenceScreen>

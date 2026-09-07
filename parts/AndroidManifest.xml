@@ -53,6 +53,36 @@
                 android:value="-253" />
         </activity>
 
+        <activity
+            android:name=".sound.dolby.DolbySettingsActivity"
+            android:label="@string/dolby_title"
+            android:theme="@style/Theme.SubSettingsBase.Expressive"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.sound" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_settings_dolby" />
+            <meta-data
+                android:name="com.android.settings.order"
+                android:value="-252" />
+        </activity>
+
+        <service
+            android:name=".sound.dolby.DolbyTileService"
+            android:icon="@drawable/ic_settings_dolby"
+            android:label="@string/dolby_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".peripheral.PenUtilsService"
             android:exported="true">
@@ -73,7 +103,10 @@
             android:name=".battery.BypassChargingSettingsActivity"
             android:label="@string/bypass_qs_tile"
             android:theme="@style/Theme.SubSettingsBase.Expressive"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="false">
+        </activity>
+        <activity
+            android:name=".QsTilePreferencesActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
