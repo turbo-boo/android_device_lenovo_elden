@@ -11,7 +11,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.UserHandle;
 import android.util.Log;
-
 import com.lenovo.settings.peripheral.PenUtilsService;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
@@ -27,9 +26,6 @@ public class BootCompletedReceiver extends BroadcastReceiver {
             case Intent.ACTION_LOCKED_BOOT_COMPLETED:
                 onLockedBootCompleted(context);
                 break;
-            case Intent.ACTION_BOOT_COMPLETED:
-                onBootCompleted(context);
-                break;
         }
     }
 
@@ -37,8 +33,5 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         // Peripherals
         context.startServiceAsUser(new Intent(context, PenUtilsService.class),
                 UserHandle.CURRENT);
-    }
-
-    private static void onBootCompleted(Context context) {
     }
 }
