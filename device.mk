@@ -186,6 +186,7 @@ PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.camera.full.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.full.xml \
 	frameworks/native/data/etc/android.hardware.camera.raw.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.raw.xml \
 	$(LOCAL_PATH)/configs/permissions/privapp-permissions-com.zui.camera.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-com.zui.camera.xml \
+	$(LOCAL_PATH)/configs/permissions/privapp-permissions-com.zui.camera.assistant.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-com.zui.camera.assistant.xml \
 	$(LOCAL_PATH)/configs/permissions/default-permissions-com.zui.camera.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/default-permissions/default-permissions-com.zui.camera.xml
 
 # DRM
