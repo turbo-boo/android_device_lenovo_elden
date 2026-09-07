@@ -85,6 +85,7 @@ PRODUCT_PACKAGES += \
     libbluetooth_audio_session_aidl \
     libmediautils_vendor.vendor \
     android.hardware.audio.effect-V2-ndk \
+    android.hardware.audio.effect-V2-ndk.vendor \
     android.hardware.bluetooth.audio-V4-ndk \
     android.hardware.common-V2-ndk \
     android.hardware.common.fmq-V1-ndk \
@@ -146,6 +147,10 @@ PRODUCT_COPY_FILES += \
     $(AUDIO_PAL_DIR)/configs/sun/mixer_paths_sun_cdp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/mixer_paths_sun_cdp.xml \
     $(AUDIO_PAL_DIR)/configs/sun/mixer_paths_sun_mtp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/mixer_paths_sun_mtp.xml \
     $(AUDIO_PAL_DIR)/configs/sun/mixer_paths_sun_mtp_wsa883x_qmp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/mixer_paths_sun_mtp_wsa883x_qmp.xml
+
+# Dolby
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/permissions/privapp-permissions-com.dolby.daxservice.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-com.dolby.daxservice.xml
 
 # Physical partition mount points
 PRODUCT_PACKAGES += \
