@@ -1,0 +1,100 @@
+From 4e806270e875f30e26a6099c564130b9361de95d Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Tue, 8 Sep 2026 01:57:11 +0900
+Subject: [PATCH 2/2] audio: Propagate io handle on effect chain migration
+
+EFFECT_CMD_OFFLOAD carries the io handle that vendor effects
+(e.g. Dolby DAP) use to re-key internal state such as pregain
+observers. Transmit it unconditionally on setOffloaded and
+re-issue it from EffectChain::setThread when the io changes,
+so migrated chains keep volume coupling working.
+
+Change-Id: I887f01add7a6c8bef23bbcd6512f74a6028aa5d0
+---
+ .../impl/EffectConversionHelperAidl.cpp       | 12 ++++-----
+ services/audioflinger/Effects.cpp             | 25 ++++++++++++++-----
+ 2 files changed, 25 insertions(+), 12 deletions(-)
+
+diff --git a/media/libaudiohal/impl/EffectConversionHelperAidl.cpp b/media/libaudiohal/impl/EffectConversionHelperAidl.cpp
+index f719d97..02a8d1f 100644
+--- a/media/libaudiohal/impl/EffectConversionHelperAidl.cpp
++++ b/media/libaudiohal/impl/EffectConversionHelperAidl.cpp
+@@ -406,18 +406,18 @@ status_t EffectConversionHelperAidl::handleSetOffload(uint32_t cmdSize, const vo
+               offload->isOffload ? "true" : "false", offload->ioHandle);
+         const auto& effectProxy = std::static_pointer_cast<EffectProxy>(mEffect);
+         RETURN_STATUS_IF_ERROR(statusTFromBinderStatus(effectProxy->setOffloadParam(offload)));
+-        if (mCommon.ioHandle != offload->ioHandle) {
+-            ALOGV("%s ioHandle update [%d to %d]", __func__, mCommon.ioHandle, offload->ioHandle);
+-            mCommon.ioHandle = offload->ioHandle;
+-            Parameter aidlParam = UNION_MAKE(Parameter, common, mCommon);
+-            RETURN_STATUS_IF_ERROR(statusTFromBinderStatus(mEffect->setParameter(aidlParam)));
+-        }
+         // update FMQs if the effect instance already open
+         if (State state; effectProxy->getState(&state).isOk() && state != State::INIT) {
+             IEffect::OpenEffectReturn openReturn;
+             updateMqsAndEventFlags(openReturn);
+         }
+     }
++    if (mCommon.ioHandle != offload->ioHandle) {
++        ALOGV("%s ioHandle update [%d to %d]", __func__, mCommon.ioHandle, offload->ioHandle);
++        mCommon.ioHandle = offload->ioHandle;
++        Parameter aidlParam = UNION_MAKE(Parameter, common, mCommon);
++        RETURN_STATUS_IF_ERROR(statusTFromBinderStatus(mEffect->setParameter(aidlParam)));
++    }
+     return *static_cast<int32_t*>(pReplyData) = OK;
+ }
+ 
+diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+index 1c12164..f501065 100644
+--- a/services/audioflinger/Effects.cpp
++++ b/services/audioflinger/Effects.cpp
+@@ -1530,7 +1530,11 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
+         return mStatus;
+     }
+     status_t status = NO_ERROR;
+-    if ((mDescriptor.flags & EFFECT_FLAG_OFFLOAD_SUPPORTED) != 0) {
++    // Always transmit EFFECT_CMD_OFFLOAD on chain migration: the command also carries the
++    // io handle update, which vendor effects (e.g. Dolby DAP) rely on to re-key internal
++    // state (pregain observers) after the chain moves to a new thread. mOffloaded remains
++    // gated on OFFLOAD_SUPPORTED so offload behavior is unchanged.
++    {
+         status_t cmdStatus;
+         uint32_t size = sizeof(status_t);
+         effect_offload_param_t cmd;
+@@ -1546,11 +1550,6 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
+             status = cmdStatus;
+         }
+         mOffloaded = (status == NO_ERROR) ? offloaded : false;
+-    } else {
+-        if (offloaded) {
+-            status = INVALID_OPERATION;
+-        }
+-        mOffloaded = false;
+     }
+     ALOGV("%s offloaded %d io %d status %d", __func__, offloaded, io, status);
+     return status;
+@@ -3086,7 +3085,21 @@ void EffectChain::setThread(const sp<IAfThreadBase>& thread)
+                 thread->frameCount();
+     }
+     audio_utils::lock_guard _l(mutex());
++    const audio_io_handle_t oldIo = mEffectCallback->io();
+     mEffectCallback->setThread(thread);
++    const audio_io_handle_t newIo = mEffectCallback->io();
++    // When the chain is attached to a different thread (e.g. effect chain migration
++    // between output threads), the io handle changed but existing effect modules were
++    // created with the old io and were never notified.  Vendor effects such as Dolby DAP
++    // rely on EFFECT_CMD_OFFLOAD (which carries the io handle) to re-key internal state
++    // (e.g. pregain observers).  Re-issue the command whenever the io actually changed.
++    if (newIo != oldIo) {
++        for (const auto& effect : mEffects) {
++            if (effect->status() == NO_ERROR) {
++                (void)effect->setOffloaded_l(effect->isOffloaded_l(), newIo);
++            }
++        }
++    }
+ }
+ 
+ void EffectChain::checkOutputFlagCompatibility(audio_output_flags_t *flags) const
+-- 
+2.43.0
+

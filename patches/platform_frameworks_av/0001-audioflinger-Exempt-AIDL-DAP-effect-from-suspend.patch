@@ -1,0 +1,40 @@
+From 4f4a5f0b08353b5a2f293d5601014f4d56d67437 Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Tue, 8 Sep 2026 01:56:26 +0900
+Subject: [PATCH 1/2] audioflinger: Exempt AIDL DAP effect from suspend
+
+AIDL vendor effects share a generic type UUID, so the DAP
+implementation (9d4921da-...) was wrongly suspended on session 0.
+Match it by implementation UUID like the HIDL path does by type.
+
+Change-Id: I7b4706f60d99e78aacd9d6ff92a77a6d8af983b3
+---
+ services/audioflinger/Effects.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+index 4af8f06..1c12164 100644
+--- a/services/audioflinger/Effects.cpp
++++ b/services/audioflinger/Effects.cpp
+@@ -2976,6 +2976,10 @@ static const effect_uuid_t SL_IID_DAP_ = { 0x46d279d9, 0x9be7, 0x453d, 0x9d7c,
+                                          { 0xef, 0x93, 0x7f, 0x67, 0x55, 0x87 } };
+ const effect_uuid_t * const SL_IID_DAP = &SL_IID_DAP_;
+ 
++// AIDL vendor extensions share a type UUID; identify DAP by its implementation.
++static const effect_uuid_t kDapAidlImplUuid = { 0x9d4921da, 0x8225, 0x4f29, 0xaefa,
++                                              { 0x39, 0x53, 0x7a, 0x04, 0xbc, 0xaa } };
++
+ /* static */
+ bool EffectChain::isEffectEligibleForBtNrecSuspend_l(const effect_uuid_t* type) {
+     // Only NS and AEC are suspended when BtNRec is off
+@@ -2994,6 +2998,7 @@ bool EffectChain::isEffectEligibleForSuspend(const effect_descriptor_t& desc)
+          (memcmp(&desc.type, SL_IID_VISUALIZATION, sizeof(effect_uuid_t)) == 0) ||
+          (memcmp(&desc.type, SL_IID_VOLUME, sizeof(effect_uuid_t)) == 0) ||
+          (memcmp(&desc.type, SL_IID_DAP, sizeof(effect_uuid_t)) == 0) ||
++         (memcmp(&desc.uuid, &kDapAidlImplUuid, sizeof(effect_uuid_t)) == 0) ||
+          (memcmp(&desc.type, SL_IID_DYNAMICSPROCESSING, sizeof(effect_uuid_t)) == 0))) {
+         return false;
+     }
+-- 
+2.43.0
+
