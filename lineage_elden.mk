@@ -17,9 +17,9 @@ $(call inherit-product, device/lenovo/elden/device.mk)
 ## Device identifier
 PRODUCT_DEVICE := elden
 PRODUCT_NAME := lineage_elden
-PRODUCT_BRAND := lenovo
+PRODUCT_BRAND := Lenovo
 PRODUCT_MODEL := TB322FC
-PRODUCT_MANUFACTURER := lenovo
+PRODUCT_MANUFACTURER := LENOVO
 
 PRODUCT_PACKAGES += \
     EldenFrameworkOverlay \
