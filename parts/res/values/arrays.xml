@@ -27,4 +27,17 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+    <string-array name="dolby_effect_entries">
+        <item>@string/dolby_effect_none</item>
+        <item>@string/dolby_effect_detailed</item>
+        <item>@string/dolby_effect_balanced</item>
+        <item>@string/dolby_effect_warm</item>
+    </string-array>
+
+    <string-array name="dolby_effect_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
 </resources>

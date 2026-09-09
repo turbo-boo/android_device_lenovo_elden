@@ -15,6 +15,7 @@
         android:title="@string/dolby_master_title"
         android:summary="@string/dolby_master_summary"/>
 
+
     <ListPreference
         android:key="dolby_profile"
         android:persistent="false"
@@ -22,5 +23,25 @@
         android:entries="@array/dolby_profile_entries"
         android:entryValues="@array/dolby_profile_values"
         android:title="@string/dolby_profile_title"/>
+    <SeekBarPreference
+        android:key="dolby_enhancer"
+        android:persistent="false"
+        android:title="@string/dolby_enhancer_title"
+        android:min="0"
+        android:max="16"/>
+
+    <ListPreference
+        android:key="dolby_effect"
+        android:persistent="false"
+        android:defaultValue="0"
+        android:entries="@array/dolby_effect_entries"
+        android:entryValues="@array/dolby_effect_values"
+        android:title="@string/dolby_effect_title"/>
+
+    <Preference
+        android:key="dolby_geq"
+        android:persistent="false"
+        android:title="@string/dolby_geq_title"
+        android:fragment="com.lenovo.settings.sound.dolby.DolbyGeqFragment"/>
 
 </PreferenceScreen>

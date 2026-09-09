@@ -24,6 +24,20 @@
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_master_title">Dolby audio</string>
     <string name="dolby_master_summary">Enable Dolby audio processing</string>
-    <string name="dolby_profile_title">Sound profile</string>
+    <string name="dolby_profile_title">Dolby mode</string>
     <string name="dolby_unavailable">Dolby is unavailable on this device</string>
+    <string name="dolby_mode_ai">Intelligent</string>
+    <string name="dolby_mode_ai_summary">Dolby Sound identifies the content and performs automatic adjustments to deliver the best sound</string>
+    <string name="dolby_mode_movie">Movie</string>
+    <string name="dolby_mode_movie_summary">Authentic surround sound and clearer dialogue for the full impact of movies and TV shows</string>
+    <string name="dolby_mode_music">Music</string>
+    <string name="dolby_enhancer_title">Dialogue Enhancer</string>
+    <string name="dolby_effect_title">Sound effect</string>
+    <string name="dolby_effect_none">No effect</string>
+    <string name="dolby_effect_detailed">Detailed</string>
+    <string name="dolby_effect_balanced">Balanced</string>
+    <string name="dolby_effect_warm">Warm</string>
+    <string name="dolby_geq_title">Equalizer</string>
+    <string name="dolby_geq_headset_tips">Equalizer is unavailable in Earphone Mode.</string>
+    <string name="dolby_geq_reset">Reset equalizer</string>
 </resources>
