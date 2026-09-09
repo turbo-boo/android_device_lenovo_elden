@@ -9,6 +9,7 @@ package com.lenovo.settings.sound.dolby;
 import android.os.Bundle;
 
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
+import com.lenovo.settings.R;
 
 public class DolbySettingsActivity extends CollapsingToolbarBaseActivity {
 
@@ -17,6 +18,7 @@ public class DolbySettingsActivity extends CollapsingToolbarBaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setTitle(R.string.dolby_title);
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()

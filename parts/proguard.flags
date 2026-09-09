@@ -1,0 +1,4 @@
+# Instantiated by PreferenceFragmentCompat from android:fragment in dolby_settings.xml.
+-keep class com.lenovo.settings.sound.dolby.DolbyGeqFragment {
+    public <init>();
+}

@@ -11,6 +11,9 @@ android_app {
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
     static_libs: [
         "androidx.core_core",
         "SettingsLib",

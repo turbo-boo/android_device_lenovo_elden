@@ -35,7 +35,7 @@ import com.lenovo.settings.R;
 public class DolbySettingsFragment extends SettingsBasePreferenceFragment
         implements Preference.OnPreferenceChangeListener {
 
-    private static final String TAG = "DolbySettings";
+    private static final String LOG_TAG = "DolbySettings";
 
     private static final String KEY_MASTER = "dolby_master";
     private static final String KEY_PROFILE = "dolby_profile";
@@ -62,7 +62,17 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
     /** Settings.System key stock uses to mirror the selected mode. */
     private static final String SETTING_COMMON_EFFECT = "dolby_effect_common";
 
+    /** Per-headset master mirror, matching stock recordDolbySwitchStatusWidthHeadSet. */
+    private static final String SETTING_HEADSET_MIRROR = "recordDolbySwitchStatusWidthHeadSet";
+
+
     private SwitchPreferenceCompat mMaster;
+    private SwitchPreferenceCompat mSpeakerOnly;
+    private DolbyRouteController mRouteController;
+    private final Runnable mStateListener = () -> {
+        refreshFromSettings();
+        updateEnabledStates();
+    };
     private ListPreference mProfile;
     private SeekBarPreference mEnhancer;
     private ListPreference mEffect;
@@ -73,12 +83,15 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
         setPreferencesFromResource(R.xml.dolby_settings, rootKey);
 
         mMaster = findPreference(KEY_MASTER);
+        mSpeakerOnly = findPreference(DolbyRouteController.SETTING_SPEAKER_ONLY);
+        mRouteController = DolbyRouteController.get(requireContext());
         mProfile = findPreference(KEY_PROFILE);
         mEnhancer = findPreference(KEY_ENHANCER);
         mEffect = findPreference(KEY_EFFECT);
         mGeq = findPreference(KEY_GEQ);
 
         mMaster.setOnPreferenceChangeListener(this);
+        mSpeakerOnly.setOnPreferenceChangeListener(this);
         mProfile.setOnPreferenceChangeListener(this);
         mProfile.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         mEnhancer.setOnPreferenceChangeListener(this);
@@ -95,8 +108,15 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
     @Override
     public void onResume() {
         super.onResume();
+        mRouteController.addListener(mStateListener);
         refreshFromSettings();
         updateEnabledStates();
+    }
+
+    @Override
+    public void onPause() {
+        mRouteController.removeListener(mStateListener);
+        super.onPause();
     }
 
     @Override
@@ -105,7 +125,9 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
         final String key = preference.getKey();
         final boolean written;
 
-        if (KEY_MASTER.equals(key)) {
+        if (DolbyRouteController.SETTING_SPEAKER_ONLY.equals(key)) {
+            written = mRouteController.setSpeakerOnly((Boolean) newValue);
+        } else if (KEY_MASTER.equals(key)) {
             final boolean enabled = (Boolean) newValue;
             written = writeEnabled(context, enabled);
             if (written) {
@@ -141,6 +163,7 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
     private void refreshFromSettings() {
         final Context context = requireContext();
         mMaster.setChecked(readEnabled(context));
+        mSpeakerOnly.setChecked(mRouteController.isSpeakerOnly());
         final int profile = readProfile(context);
         mProfile.setValue(String.valueOf(profile));
         refreshProfileParameters(profile);
@@ -158,6 +181,10 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
     }
 
     private void updateEnabledStates(boolean enabled) {
+        mMaster.setEnabled(!mRouteController.isBlocked());
+        mMaster.setSummary(mRouteController.isBlocked()
+                ? getString(R.string.dolby_speaker_only_blocked)
+                : getString(R.string.dolby_master_summary));
         final int profile = Integer.parseInt(mProfile.getValue());
         mProfile.setEnabled(enabled);
         final boolean headset = isHeadsetConnected(requireContext());
@@ -185,18 +212,18 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
     }
 
     static boolean writeEnabled(Context context, boolean enabled) {
-        return putGlobalInt(context, SETTING_DAP_STATE, enabled ? 1 : 0);
+        return DolbyRouteController.get(context).setEnabled(enabled);
     }
 
     private static boolean writeProfile(Context context, int profile) {
-    static boolean writeEnabled(Context context, boolean enabled) {
-        return putGlobalInt(context, SETTING_DAP_STATE, enabled ? 1 : 0);
+        return putGlobalInt(context, SETTING_PROFILE, profile);
     }
+
     private static boolean putGlobalInt(Context context, String key, int value) {
         try {
             return Settings.Global.putInt(context.getContentResolver(), key, value);
         } catch (SecurityException e) {
-            Log.w(TAG, "Failed to write " + key, e);
+            Log.w(LOG_TAG, "Failed to write " + key, e);
             return false;
         }
     }
@@ -252,7 +279,7 @@ public class DolbySettingsFragment extends SettingsBasePreferenceFragment
         try {
             Settings.System.putInt(context.getContentResolver(), SETTING_COMMON_EFFECT, profile);
         } catch (SecurityException e) {
-            Log.w(TAG, "Failed to mirror common effect", e);
+            Log.w(LOG_TAG, "Failed to mirror common effect", e);
         }
     }
 
