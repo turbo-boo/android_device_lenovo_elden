@@ -60,6 +60,9 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.audio.core-V2-ndk_stock.so'
         ),
     (
+        'vendor/lib64/android.hardware.bluetooth.audio-impl.so',
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+        'vendor/lib64/libbluetooth_audio_session_aidl.so',
         'vendor/lib64/btaudio_offload_if.so',
         'vendor/lib64/hw/android.hardware.bluetooth.audio-impl-qti.so',
         'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',

@@ -62,7 +62,6 @@ PRODUCT_PACKAGES += \
 
 # Audio
 PRODUCT_PACKAGES += \
-    android.hardware.bluetooth.audio-impl \
     audiohalservice.qti \
     libaudiocorehal.default \
     libaudiocorehal.qti \
@@ -82,7 +81,6 @@ PRODUCT_PACKAGES += \
     libalsautilsv2.vendor \
     libtinyalsav2.vendor \
     libaudio_aidl_conversion_common_ndk.vendor \
-    libbluetooth_audio_session_aidl \
     libmediautils_vendor.vendor \
     android.hardware.audio.effect-V2-ndk \
     android.hardware.audio.effect-V2-ndk.vendor \
@@ -100,7 +98,6 @@ PRODUCT_PACKAGES += \
     libagmipcservice \
     libaudiochargerlistener \
     libaudiopreprocessing \
-    libaudioserviceexampleimpl \
     libbatterylistener \
     libbundleaidl \
     libcustomva_intf \
