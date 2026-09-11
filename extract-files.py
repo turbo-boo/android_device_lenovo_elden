@@ -112,13 +112,29 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.audio.core-V2-ndk_stock.so'
         ),
     (
-        'vendor/lib64/android.hardware.bluetooth.audio-impl.so',
+        # libaudioserviceexampleimpl.so is the consumer that binds the Bluetooth
+        # audio provider. The provider is now built from hardware/lenovo under a
+        # SONAME of its own, so point this prebuilt at it instead of at the name
+        # Qualcomm's blob used. It also still needs the frozen V4 AIDL library,
+        # which is shipped under a _stock SONAME because Soong provides a
+        # same-named module.
+        #
+        # This prebuilt was built against the V4 session library and calls
+        # BluetoothAudioSession::IsSessionReady() with no argument, which the
+        # platform library no longer has. hardware/lenovo provides that one
+        # symbol in a shim of its own.
         'vendor/lib64/libaudioserviceexampleimpl.so',
-        'vendor/lib64/libbluetooth_audio_session_aidl.so',
     ): blob_fixup()
         .replace_needed(
             'android.hardware.bluetooth.audio-V4-ndk.so',
             'android.hardware.bluetooth.audio-V4-ndk_stock.so'
+        )
+        .replace_needed(
+            'android.hardware.bluetooth.audio-impl.so',
+            'android.hardware.lenovo.bluetooth.audio-impl.so'
+        )
+        .add_needed(
+            'libbluetooth_audio_session_aidl_lenovo.so'
         ),
     (
         'vendor/lib64/hw/libaudiocorehal.default.so',

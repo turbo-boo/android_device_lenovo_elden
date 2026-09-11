@@ -95,6 +95,8 @@ PRODUCT_PACKAGES += \
     libaudiochargerlistener \
     libaudiopreprocessing \
     libaudioserviceexampleimpl \
+    android.hardware.lenovo.bluetooth.audio-impl \
+    libbluetooth_audio_session_aidl_lenovo \
     libbatterylistener \
     libbundleaidl \
     libcustomva_intf \
@@ -293,7 +295,13 @@ PRODUCT_COPY_FILES += \
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
-    $(LOCAL_PATH)
+    $(LOCAL_PATH) \
+    hardware/lenovo
+
+# Soong config
+SOONG_CONFIG_NAMESPACES += LENOVO_BLUETOOTH_AUDIO
+SOONG_CONFIG_LENOVO_BLUETOOTH_AUDIO := enabled
+SOONG_CONFIG_LENOVO_BLUETOOTH_AUDIO_enabled := true
 
 # Vndservice manager
 PRODUCT_PACKAGES += \
