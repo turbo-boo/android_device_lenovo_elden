@@ -1,0 +1,178 @@
+Subject: [PATCH] audio: Restore low-latency tracks while global AIDL DAP is disabled
+
+The vendor Dolby service retains a session-zero software effect even when
+Dolby is off. Its presence rejects new FAST tracks, so a game can become
+slower after restarting despite the Dolby switch remaining off.
+
+Ignore this specific global DAP implementation in the FAST compatibility
+check while disabled. Recreate affected mixer tracks on DAP state changes:
+FAST tracks must use the normal mixer when enabled, and native-rate normal
+tracks can retry their original FAST request when disabled. Leave internal
+tracks, non-native-rate tracks and outputs without a FastMixer alone.
+
+When an automatically sized AudioTrack is restored on FAST, reduce its effective
+queue to the requested number of HAL bursts, keeping its allocation
+non-decreasing. Exclude tracks with explicit frame counts or buffer-size API
+choices from this adjustment. The new state
+uses existing padding in the arm64 AudioTrack layout.
+
+diff --git a/media/libaudioclient/AudioTrack.cpp b/media/libaudioclient/AudioTrack.cpp
+--- a/media/libaudioclient/AudioTrack.cpp
++++ b/media/libaudioclient/AudioTrack.cpp
+@@ -409,6 +409,7 @@
+     mSessionId = sessionId;
+     mChannelMask = channelMask;
+     mReqFrameCount = mFrameCount = frameCount;
++    mUseDefaultBufferSize = frameCount == 0;
+     mSampleRate = sampleRate;
+     mOriginalSampleRate = sampleRate;
+     mAttributes = pAttributes != nullptr ? *pAttributes : AUDIO_ATTRIBUTES_INITIALIZER;
+@@ -1354,6 +1355,7 @@
+ 
+     ssize_t originalBufferSize = mProxy->getBufferSizeInFrames();
+     ssize_t finalBufferSize  = mProxy->setBufferSizeInFrames((uint32_t) bufferSizeInFrames);
++    mUseDefaultBufferSize = false;
+     if (originalBufferSize != finalBufferSize) {
+         android::mediametrics::LogItem(mMetricsId)
+                 .set(AMEDIAMETRICS_PROP_EVENT, AMEDIAMETRICS_PROP_EVENT_VALUE_SETBUFFERSIZE)
+@@ -2894,6 +2896,22 @@
+             return status;
+         });
+ 
++        // Keep the allocation non-decreasing for clients caching frameCount(),
++        // but don't retain a normal mixer's queue depth when an automatically
++        // sized track is restored on FAST. Explicit buffer sizing remains under the
++        // application's control.
++        if (mUseDefaultBufferSize && mSharedBuffer == nullptr
++                && (mFlags & AUDIO_OUTPUT_FLAG_FAST) != 0) {
++            size_t halFrameCount = 0;
++            if (AudioSystem::getFrameCountHAL(mOutput, &halFrameCount) == NO_ERROR
++                    && halFrameCount != 0) {
++                const size_t bursts = std::max(2u, mNotificationsPerBufferReq);
++                const size_t bufferSize = halFrameCount > mFrameCount / bursts
++                        ? mFrameCount : halFrameCount * bursts;
++                mProxy->setBufferSizeInFrames(bufferSize);
++            }
++        }
++
+         // restore the original start threshold if different than frameCount.
+         if (originalStartThresholdInFrames != originalFrameCount) {
+             // Note: mProxy->setStartThresholdInFrames() call is in the Proxy
+diff --git a/media/libaudioclient/include/media/AudioTrack.h b/media/libaudioclient/include/media/AudioTrack.h
+--- a/media/libaudioclient/include/media/AudioTrack.h
++++ b/media/libaudioclient/include/media/AudioTrack.h
+@@ -1257,6 +1257,8 @@
+ 
+     sp<AudioTrackThread>    mAudioTrackThread;
+     bool                    mThreadCanCallJava;
++    // False after the application explicitly selects its effective buffer size.
++    bool                    mUseDefaultBufferSize = false;
+ 
+     float                   mVolume[2];
+     float                   mSendLevel;
+diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+--- a/services/audioflinger/Effects.cpp
++++ b/services/audioflinger/Effects.cpp
+@@ -2977,6 +2977,10 @@
+ static const effect_uuid_t kDapAidlImplUuid = { 0x9d4921da, 0x8225, 0x4f29, 0xaefa,
+                                               { 0x39, 0x53, 0x7a, 0x04, 0xbc, 0xaa } };
+ 
++bool IAfEffectModule::isAidlDap(const effect_descriptor_t& desc) {
++    return memcmp(&desc.uuid, &kDapAidlImplUuid, sizeof(effect_uuid_t)) == 0;
++}
++
+ /* static */
+ bool EffectChain::isEffectEligibleForBtNrecSuspend_l(const effect_uuid_t* type) {
+     // Only NS and AEC are suspended when BtNRec is off
+@@ -2995,7 +2999,7 @@
+          (memcmp(&desc.type, SL_IID_VISUALIZATION, sizeof(effect_uuid_t)) == 0) ||
+          (memcmp(&desc.type, SL_IID_VOLUME, sizeof(effect_uuid_t)) == 0) ||
+          (memcmp(&desc.type, SL_IID_DAP, sizeof(effect_uuid_t)) == 0) ||
+-         (memcmp(&desc.uuid, &kDapAidlImplUuid, sizeof(effect_uuid_t)) == 0) ||
++         IAfEffectModule::isAidlDap(desc) ||
+          (memcmp(&desc.type, SL_IID_DYNAMICSPROCESSING, sizeof(effect_uuid_t)) == 0))) {
+         return false;
+     }
+@@ -3138,6 +3142,13 @@
+ {
+     audio_utils::lock_guard _l(mutex());
+     for (const auto &effect : mEffects) {
++        // daxService keeps its global DAP instance alive while Dolby is off.
++        // State changes invalidate the affected mixer tracks so enabling DAP
++        // cannot leave them on a FAST path that bypasses its processing.
++        if (mSessionId == AUDIO_SESSION_OUTPUT_MIX
++                && IAfEffectModule::isAidlDap(effect->desc()) && !effect->isEnabled()) {
++            continue;
++        }
+         if (effect->isProcessImplemented()
+                 && effect->isImplementationSoftware()) {
+             return false;
+diff --git a/services/audioflinger/IAfEffect.h b/services/audioflinger/IAfEffect.h
+--- a/services/audioflinger/IAfEffect.h
++++ b/services/audioflinger/IAfEffect.h
+@@ -181,6 +181,7 @@
+     virtual bool isHapticGenerator() const = 0;
+     static bool isSpatializer(const effect_uuid_t* type);
+     virtual bool isSpatializer() const = 0;
++    static bool isAidlDap(const effect_descriptor_t& desc);
+     virtual bool isEffect(const effect_uuid_t &uuid) const = 0;
+ 
+     virtual status_t setHapticScale_l(int id, os::HapticScale hapticScale)
+diff --git a/services/audioflinger/Threads.cpp b/services/audioflinger/Threads.cpp
+--- a/services/audioflinger/Threads.cpp
++++ b/services/audioflinger/Threads.cpp
+@@ -1803,13 +1803,41 @@
+             mAfThreadCallback->onNonOffloadableGlobalEffectEnable();
+         }
+     }
++    invalidateTracksForDapEffect(effect, true);
+ }
+ 
+-void ThreadBase::onEffectDisable([[maybe_unused]] const sp<IAfEffectModule>& effect) {
++void ThreadBase::onEffectDisable(const sp<IAfEffectModule>& effect) {
+     if (isOffloadOrMmap()) {
+         audio_utils::lock_guard _l(mutex());
+         broadcast_l();
+     }
++    invalidateTracksForDapEffect(effect, false);
++}
++
++void ThreadBase::invalidateTracksForDapEffect(
++        const sp<IAfEffectModule>& effect, bool enabled) {
++    if (mType != MIXER || effect == nullptr
++            || effect->sessionId() != AUDIO_SESSION_OUTPUT_MIX
++            || !IAfEffectModule::isAidlDap(effect->desc())) {
++        return;
++    }
++    audio_utils::lock_guard _l(mutex());
++    if (!hasFastMixer()) {
++        return;
++    }
++    std::set<audio_port_handle_t> portIds;
++    for (const auto& track : mTracks) {
++        // On enable, recreate FAST tracks through the normal mixer for DAP.
++        // On disable, let native-rate normal tracks retry their original FAST
++        // request. Non-native-rate tracks cannot use FAST and need no restart.
++        if (track->isExternalTrack() && track->sampleRate() == mSampleRate
++                && track->isFastTrack() == enabled) {
++            portIds.insert(track->portId());
++        }
++    }
++    if (!portIds.empty()) {
++        invalidateTracks_l(&portIds);
++    }
+ }
+ 
+ sp<IAfEffectModule> ThreadBase::getEffect(audio_session_t sessionId,
+diff --git a/services/audioflinger/Threads.h b/services/audioflinger/Threads.h
+--- a/services/audioflinger/Threads.h
++++ b/services/audioflinger/Threads.h
+@@ -550,6 +550,8 @@
+ 
+     void onEffectEnable(const sp<IAfEffectModule>& effect) final EXCLUDES_ThreadBase_Mutex;
+     void onEffectDisable(const sp<IAfEffectModule>& effect) final EXCLUDES_ThreadBase_Mutex;
++    void invalidateTracksForDapEffect(const sp<IAfEffectModule>& effect, bool enabled)
++            EXCLUDES_ThreadBase_Mutex;
+ 
+     void startMelComputation_l(const sp<audio_utils::MelProcessor>& processor) override
+             REQUIRES(audio_utils::AudioFlinger_Mutex);
