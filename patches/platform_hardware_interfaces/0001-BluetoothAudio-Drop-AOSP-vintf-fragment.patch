@@ -1,0 +1,18 @@
+diff --git a/bluetooth/audio/aidl/default/Android.bp b/bluetooth/audio/aidl/default/Android.bp
+index c2cc681..b6f6bd9 100644
+--- a/bluetooth/audio/aidl/default/Android.bp
++++ b/bluetooth/audio/aidl/default/Android.bp
+@@ -10,7 +10,12 @@ package {
+ cc_library_shared {
+     name: "android.hardware.bluetooth.audio-impl",
+     vendor: true,
+-    vintf_fragments: ["bluetooth_audio.xml"],
++    // NOTE(elden): vintf_fragments intentionally NOT declared here.
++    // The shipped provider on this device is the QTI AIDL V4 implementation
++    // (vendor/lib64/android.hardware.bluetooth.audio-impl.so, a prebuilt with
++    // prefer: true). Declaring the AOSP fragment installed a second
++    // /vendor/etc/vintf/manifest/bluetooth_audio.xml advertising version 5,
++    // which overwrote the stock V4 manifest that describes the actual provider.
+     defaults: [
+         "aconfig_lib_cc_static_link.defaults",
+         "latest_android_hardware_bluetooth_audio_ndk_shared",

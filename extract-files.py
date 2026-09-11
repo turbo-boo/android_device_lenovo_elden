@@ -52,6 +52,19 @@ blob_fixups: blob_fixups_user_type = {
             ''
         ),
     (
+        # The stock HAL binaries link against the vendor's own libtinyxml2,
+        # whose ABI differs from the platform one Soong installs at the same
+        # SONAME: libaudioeffecthal.qti.so segfaults inside
+        # Factory::loadEffectLibs when that symbol resolves to the platform
+        # build. These two are prebuilts, so retarget them explicitly.
+        'vendor/bin/hw/audiohalservice.qti',
+        'vendor/lib64/hw/libaudioeffecthal.qti.so',
+    ): blob_fixup()
+        .replace_needed(
+            'libtinyxml2.so',
+            'libtinyxml2_stock.so'
+        ),
+    (
         'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
         'vendor/lib64/libqtigefar.so',
     ): blob_fixup()
@@ -60,9 +73,6 @@ blob_fixups: blob_fixups_user_type = {
             'android.hardware.audio.core-V2-ndk_stock.so'
         ),
     (
-        'vendor/lib64/android.hardware.bluetooth.audio-impl.so',
-        'vendor/lib64/libaudioserviceexampleimpl.so',
-        'vendor/lib64/libbluetooth_audio_session_aidl.so',
         'vendor/lib64/btaudio_offload_if.so',
         'vendor/lib64/hw/android.hardware.bluetooth.audio-impl-qti.so',
         'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
@@ -72,7 +82,63 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed(
             'android.hardware.bluetooth.audio-V4-ndk.so',
             'android.hardware.bluetooth.audio-V4-ndk_stock.so'
+        )
+        .replace_needed(
+            'android.hardware.audio.core.sounddose-V2-ndk.so',
+            'android.hardware.audio.core.sounddose-V2-ndk_stock.so'
     ),
+    (
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+        'vendor/lib64/libbluetooth_audio_session_qti.so',
+        'vendor/lib64/libbluetooth_audio_session_qti_2_1.so',
+        'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
+        'vendor/lib64/hw/audio.bluetooth_qti.default.so',
+    ): blob_fixup()
+        .replace_needed(
+            'libaudioutils.so',
+            'libaudioutils_stock.so'
+        ),
+    (
+        # The genuine stock audio-core/libaudio libs are shipped under a _stock
+        # SONAME because Soong also provides same-named modules; every consumer
+        # must be retargeted so it loads the genuine frozen ABI it was built for.
+        'vendor/lib64/hw/libaudiocorehal.default.so',
+        'vendor/lib64/hw/libaudiocorehal.qti.so',
+        'vendor/lib64/libaudioplatformconverter.qti.so',
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/android.hardware.bluetooth.audio-impl.so',
+        'vendor/lib64/libaudioserviceexampleimpl.so',
+        'vendor/lib64/libbluetooth_audio_session_aidl.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.hardware.bluetooth.audio-V4-ndk.so',
+            'android.hardware.bluetooth.audio-V4-ndk_stock.so'
+        ),
+    (
+        'vendor/lib64/hw/libaudiocorehal.default.so',
+        'vendor/lib64/hw/libaudiocorehal.qti.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.media.audio.common.types-V3-ndk.so',
+            'android.media.audio.common.types-V3-ndk_stock.so'
+        )
+        .replace_needed(
+            'libaudioutils.so',
+            'libaudioutils_stock.so'
+        ),
+    (
+        'vendor/lib64/hw/libaudioeffecthal.qti.so',
+    ): blob_fixup()
+        .replace_needed(
+            'android.media.audio.common.types-V3-ndk.so',
+            'android.media.audio.common.types-V3-ndk_stock.so'
+        ),
     (
         'vendor/lib64/libqtigefar.so',
         'vendor/lib64/hw/android.hardware.bluetooth.audio_sw.so',
@@ -87,6 +153,18 @@ blob_fixups: blob_fixups_user_type = {
             'android.media.audio.common.types-V3-ndk_stock.so'
         ),
     (
+        'vendor/lib64/libqtigefar.so',
+    ): blob_fixup()
+        # Vestigial DT_NEEDEDs: this blob imports no symbol from either library,
+        # so dropping the edges only keeps both versions of the audio AIDL
+        # interfaces out of one module's graph, which Soong rejects.
+        .remove_needed(
+            'android.hardware.audio.core-V2-ndk_stock.so'
+        )
+        .remove_needed(
+            'android.media.audio.common.types-V3-ndk_stock.so'
+        ),
+    (
         'vendor/lib64/libwfdmmsrc_proprietary.so',
     ): blob_fixup()
         .replace_needed(
@@ -95,6 +173,15 @@ blob_fixups: blob_fixups_user_type = {
         )
         .replace_needed(
             'android.media.audio.common.types-V2-ndk.so',
+            'android.media.audio.common.types-V2-ndk_stock.so'
+        )
+        # Vestigial DT_NEEDED: the blob imports no symbol from this library
+        # (`nm -D --defined-only` ∩ `nm -D --undefined-only` is empty). Dropping
+        # it keeps types-V2 out of this module's dependency graph, which is
+        # required because the genuine audio-core-V2 shim legitimately pulls in
+        # types-V3 (same as stock), and Soong rejects two versions of one
+        # aidl_interface per module.
+        .remove_needed(
             'android.media.audio.common.types-V2-ndk_stock.so'
         ),
     (

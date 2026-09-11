@@ -62,11 +62,6 @@ PRODUCT_PACKAGES += \
 
 # Audio
 PRODUCT_PACKAGES += \
-    audiohalservice.qti \
-    libaudiocorehal.default \
-    libaudiocorehal.qti \
-    libaudioeffecthal.qti \
-    libaudioplatformconverter.qti \
     audioadsprpcd \
     audio.r_submix.default \
     audio.usb.default \
@@ -80,6 +75,7 @@ PRODUCT_PACKAGES += \
     android.hardware.audio.core.sounddose-V2-ndk \
     libalsautilsv2.vendor \
     libtinyalsav2.vendor \
+    libaudioaidlcommon.vendor \
     libaudio_aidl_conversion_common_ndk.vendor \
     libmediautils_vendor.vendor \
     android.hardware.audio.effect-V2-ndk \
@@ -98,6 +94,7 @@ PRODUCT_PACKAGES += \
     libagmipcservice \
     libaudiochargerlistener \
     libaudiopreprocessing \
+    libaudioserviceexampleimpl \
     libbatterylistener \
     libbundleaidl \
     libcustomva_intf \
@@ -116,34 +113,17 @@ PRODUCT_PACKAGES += \
     libreverbaidl \
     libreverbwrapper \
     libvisualizeraidl \
-    libsndcardparser \
-    libbundlewrapper \
-    libdownmix \
-    libhapticgenerator \
-    libqcompostprocbundle \
-    libqcomvisualizer \
-    libqcomvoiceprocessing \
-    libvisualizer \
-    libvolumelistener
+    libsndcardparser
 
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8750/audio/primary-hal
 AUDIO_PAL_DIR := hardware/qcom-caf/sm8750/audio/pal
 
+# Audio configs not provided by the stock blobs
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration.xml \
-    $(AUDIO_HAL_DIR)/configs/sun/audio_effects.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/audio_effects.conf \
-    $(AUDIO_HAL_DIR)/configs/sun/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/audio_effects.xml \
-    $(AUDIO_HAL_DIR)/configs/sun/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun_qssi/audio_policy_configuration.xml \
-    $(AUDIO_HAL_DIR)/configs/sun/mem_logger_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mem_logger_config.xml \
-    $(AUDIO_HAL_DIR)/configs/sun/microphone_characteristics.xml:$(TARGET_COPY_OUT_VENDOR)/etc/microphone_characteristics.xml \
     $(AUDIO_HAL_DIR)/configs/sun/quasar_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/quasar_config.xml \
-    $(AUDIO_HAL_DIR)/configs/sun/vendor_audio_interfaces.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/vendor_audio_interfaces.xml \
-    $(AUDIO_PAL_DIR)/configs/sun/Hapticsconfig.xml:$(TARGET_COPY_OUT_VENDOR)/etc/Hapticsconfig.xml \
-    $(AUDIO_PAL_DIR)/configs/sun/card-defs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/card-defs.xml \
-    $(AUDIO_PAL_DIR)/configs/sun/mixer_paths_sun_cdp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/mixer_paths_sun_cdp.xml \
-    $(AUDIO_PAL_DIR)/configs/sun/mixer_paths_sun_mtp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/mixer_paths_sun_mtp.xml \
-    $(AUDIO_PAL_DIR)/configs/sun/mixer_paths_sun_mtp_wsa883x_qmp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_sun/mixer_paths_sun_mtp_wsa883x_qmp.xml
+    $(AUDIO_HAL_DIR)/configs/sun/vendor_audio_interfaces.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/vendor_audio_interfaces.xml
 
 # Dolby
 PRODUCT_COPY_FILES += \
