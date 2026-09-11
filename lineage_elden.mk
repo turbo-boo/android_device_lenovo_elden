@@ -8,6 +8,14 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+# The device ships Lenovo's Dolby audio processing, which the settings app
+# already exposes (see parts/), so Lineage's AudioFX would be a second sound
+# enhancement UI. Its per-session effects are also the one bundled thing that
+# can take A2DP off offload: enabling a non-offloadable effect on an offloaded
+# track invalidates it and drops playback to the software path. Must be set
+# before the Lineage config is inherited, which is where the app is added.
+TARGET_EXCLUDES_AUDIOFX := true
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 
