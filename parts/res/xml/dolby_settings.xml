@@ -16,6 +16,13 @@
         android:summary="@string/dolby_master_summary"/>
 
 
+    <SwitchPreferenceCompat
+        android:key="dolby_speaker_only"
+        android:persistent="false"
+        android:defaultValue="false"
+        android:title="@string/dolby_speaker_only_title"
+        android:summary="@string/dolby_speaker_only_summary"/>
+
     <ListPreference
         android:key="dolby_profile"
         android:persistent="false"
