@@ -440,3 +440,17 @@ on property:debug.zui.antutu_status=-1
     write /sys/devices/platform/qcom-dmof/disable_memcpy_optimization 1
 
 #END KIRBYU-13505
+
+# The QTI perf HAL applies a maximum-frequency min-frequency lock to
+# /sys/kernel/msm_performance/parameters/cpu_min_freq while booting and never releases
+# it, which pins every CPU at its highest frequency (perfd's own recorded default is
+# 0:537600 6:844800). Clear the stale lock once boot completes so the CPU can scale.
+service elden-perf-unlock /vendor/bin/sh -c "echo 0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 > /sys/kernel/msm_performance/parameters/cpu_min_freq"
+    class late_start
+    user root
+    group root system
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start elden-perf-unlock
