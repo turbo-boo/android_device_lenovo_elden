@@ -1,3 +1,7 @@
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Mon, 31 Aug 2026 20:44:11 +0900
+Subject: [PATCH] VibratorOL: Support texture tick
+
 diff --git a/aidl/VibratorOL/Vibrator.cpp b/aidl/VibratorOL/Vibrator.cpp
 --- a/aidl/VibratorOL/Vibrator.cpp
 +++ b/aidl/VibratorOL/Vibrator.cpp

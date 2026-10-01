@@ -1,3 +1,5 @@
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Wed, 30 Sep 2026 09:51:40 +0900
 Subject: [PATCH] audio: Implement the stream createMmapBuffer API
 
 Defer PAL MMAP configuration until createMmapBuffer, supply the legacy

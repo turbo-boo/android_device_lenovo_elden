@@ -1,3 +1,7 @@
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Sat, 29 Aug 2026 21:16:39 +0900
+Subject: [PATCH] VibratorOL: Support multiple force feedback devices
+
 diff --git a/aidl/Android.bp b/aidl/Android.bp
 index e05ee96..895b3dd 100644
 --- a/aidl/Android.bp

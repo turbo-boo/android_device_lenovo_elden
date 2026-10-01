@@ -1,3 +1,5 @@
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Wed, 9 Sep 2026 16:30:37 +0900
 Subject: [PATCH] SystemUI: Split Dolby tile toggle and profile selection
 
 Give the LenovoParts Dolby tile a separate icon toggle target. Its main

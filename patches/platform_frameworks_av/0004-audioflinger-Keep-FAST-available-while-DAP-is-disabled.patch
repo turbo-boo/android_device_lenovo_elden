@@ -1,3 +1,5 @@
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Fri, 11 Sep 2026 23:22:41 +0900
 Subject: [PATCH] audio: Restore low-latency tracks while global AIDL DAP is disabled
 
 The vendor Dolby service retains a session-zero software effect even when

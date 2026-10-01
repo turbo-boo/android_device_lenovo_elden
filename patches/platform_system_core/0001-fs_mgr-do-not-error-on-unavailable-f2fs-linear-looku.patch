@@ -1,3 +1,7 @@
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Wed, 26 Aug 2026 18:37:52 +0900
+Subject: [PATCH] fs_mgr: Do not error on unavailable f2fs linear lookup
+
 diff --git a/fs_mgr/fs_mgr.cpp b/fs_mgr/fs_mgr.cpp
 index 45bb756..8a7c6f9 100644
 --- a/fs_mgr/fs_mgr.cpp
