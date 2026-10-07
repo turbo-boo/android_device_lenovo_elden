@@ -1,1 +1,4 @@
 /lenovocust(/.*)?    u:object_r:lenovocust_file:s0
+
+# Folio daemon
+/system_ext/bin/folio-daemon    u:object_r:folio_daemon_exec:s0

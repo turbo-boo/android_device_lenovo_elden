@@ -102,6 +102,10 @@
     <!-- The vibrator implements the subtle texture tick used by text selection handles. -->
     <bool name="config_enableHapticTextHandle">true</bool>
 
+    <!-- folio-daemon reports the Smart Cover hall sensor as SW_LID. Closing the
+         cover puts the device to sleep and opening it wakes the device. -->
+    <bool name="config_lidControlsSleep">true</bool>
+
     <bool name="config_showNavigationBar">true</bool>
 
     <!-- The touch controller implements the standard Android double-tap wake mode. -->
