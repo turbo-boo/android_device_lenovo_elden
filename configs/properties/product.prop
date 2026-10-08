@@ -4,3 +4,8 @@ audio.deep_buffer.media=true
 audio.offload.min.duration.secs=30
 audio.offload.video=true
 ro.af.client_heap_size_kbyte=7168
+
+# LMKD
+# phone-xhdpi-6144-dalvik-heap.mk lowers this to 700; restore the AOSP default
+# so cached-but-recent apps survive longer on this 12GB device.
+ro.lmk.medium=800
