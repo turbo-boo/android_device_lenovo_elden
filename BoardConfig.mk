@@ -72,8 +72,10 @@ BOARD_KERNEL_BASE       := 0x00000000
 
 BOARD_KERNEL_CMDLINE := \
     video=vfb:640x400,bpp=32,memsize=3072000 \
+    nosoftlockup \
     console=ttynull \
-    qcom_geni_serial.con_enabled=0
+    qcom_geni_serial.con_enabled=0 \
+    kfence.deferrable=1
 
 BOARD_BOOTCONFIG := \
     androidboot.hardware=qcom \
