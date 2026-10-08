@@ -110,4 +110,8 @@
 
     <!-- The touch controller implements the standard Android double-tap wake mode. -->
     <bool name="config_supportDoubleTapWake">true</bool>
+
+    <!-- zram has a writeback device (see fstab.zram); let StorageManagerService
+         schedule idle-page writeback. -->
+    <bool name="config_zramWriteback">true</bool>
 </resources>

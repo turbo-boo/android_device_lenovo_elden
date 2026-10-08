@@ -264,6 +264,7 @@ PRODUCT_PACKAGES += \
 # Rootdir
 PRODUCT_PACKAGES += \
     fstab.qcom \
+    fstab.zram \
     init.recovery.qcom.rc \
     init.target.rc \
     ueventd.qcom.rc    

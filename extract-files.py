@@ -52,6 +52,15 @@ blob_fixups: blob_fixups_user_type = {
             ''
         ),
     (
+        # zram (zstd + writeback device) is set up by swapon_all from
+        # init.target.rc; the stock script would race it at boot_completed.
+        'vendor/bin/init.kernel.post_boot-memory.sh',
+    ): blob_fixup()
+        .regex_replace(
+            r'\n\tconfigure_zram_parameters\n',
+            '\n'
+        ),
+    (
         # The stock HAL binaries link against the vendor's own libtinyxml2,
         # whose ABI differs from the platform one Soong installs at the same
         # SONAME: libaudioeffecthal.qti.so segfaults inside
