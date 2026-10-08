@@ -100,6 +100,13 @@ TARGET_KERNEL_CONFIG := \
     vendor/sun_perf.config
 TARGET_KERNEL_CLANG_VERSION := r510928
 
+# Optimize vmlinux with Google's GKI AutoFDO profile, as the
+# kernel_aarch64_autofdo Bazel target does (autofdo_gki.fragment). Lineage
+# only merges fragments named *.config, hence the device-side copy.
+TARGET_KERNEL_CONFIG_EXT := $(DEVICE_PATH)/configs/kernel/autofdo.config
+TARGET_KERNEL_ADDITIONAL_FLAGS += \
+    CLANG_AUTOFDO_PROFILE=$(abspath $(TARGET_KERNEL_SOURCE))/android/gki/aarch64/afdo/kernel.afdo
+
 # Kernel modules
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(DEVICE_PATH)/modules.blocklist
 BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load))
