@@ -61,6 +61,33 @@ blob_fixups: blob_fixups_user_type = {
             '\n'
         ),
     (
+        # Lightning App Launch expects the QTI framework (BoostFramework) to
+        # report launches with a package name. AOSP has no such framework, so
+        # with it on the perf HAL drops the power HAL's nameless launch hint
+        # and no launch boost is applied at all. Fall back to the plain launch
+        # boost (perfboostsconfig 0x1081 type 1).
+        'vendor/etc/perf/perfconfigstore.xml',
+    ): blob_fixup()
+        .regex_replace(
+            r'(<Prop Name="ro\.vendor\.perf\.lal" Value=")true(" Target="sun" />)',
+            r'\1false\2'
+        ),
+    (
+        # The perf HAL maps every scroll hint to type 3 (light scroll) on sun
+        # because the workload classifier is disabled there, and it looks the
+        # config up by the frame rate SurfaceFlinger reports. AOSP
+        # SurfaceFlinger never reports one, so the Fps-qualified sun entry
+        # never matches and scrolls go unboosted. Add the same resources
+        # without an Fps qualifier.
+        'vendor/etc/perf/perfboostsconfig.xml',
+    ): blob_fixup()
+        .regex_replace(
+            r'(        <Config\n'
+            r'            Id="0x00001080" Type="3" Enable="true" Target=")sun,tuna" Fps="60, 120, 144, 180, 240"'
+            r'(\n[^/]*/>\n)',
+            r'\g<0>\1sun"\2'
+        ),
+    (
         # The stock HAL binaries link against the vendor's own libtinyxml2,
         # whose ABI differs from the platform one Soong installs at the same
         # SONAME: libaudioeffecthal.qti.so segfaults inside
