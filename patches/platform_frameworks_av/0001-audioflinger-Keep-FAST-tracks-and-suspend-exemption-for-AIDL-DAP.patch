@@ -1,27 +1,41 @@
+From e0b8221ea9a0565ed2f268d82851ffbf01030f66 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
-Date: Fri, 11 Sep 2026 23:22:41 +0900
-Subject: [PATCH] audio: Restore low-latency tracks while global AIDL DAP is disabled
+Date: Tue, 8 Sep 2026 01:56:26 +0900
+Subject: [PATCH] audioflinger: Keep FAST tracks and suspend exemption for AIDL
+ DAP
 
-The vendor Dolby service retains a session-zero software effect even when
-Dolby is off. Its presence rejects new FAST tracks, so a game can become
-slower after restarting despite the Dolby switch remaining off.
+AIDL vendor effects share a generic type UUID, so the DAP implementation
+(9d4921da-...) was wrongly suspended on session zero. Identify it by its
+implementation UUID for the suspend exemption and FAST compatibility.
 
-Ignore this specific global DAP implementation in the FAST compatibility
-check while disabled. Recreate affected mixer tracks on DAP state changes:
-FAST tracks must use the normal mixer when enabled, and native-rate normal
-tracks can retry their original FAST request when disabled. Leave internal
-tracks, non-native-rate tracks and outputs without a FastMixer alone.
+The vendor Dolby service retains its session-zero software effect even
+when Dolby is off. Ignore this specific disabled global DAP instance in
+the FAST compatibility check so restarting a game does not lose FAST.
+Recreate affected mixer tracks on DAP state changes: FAST tracks use the
+normal mixer when enabled, and native-rate normal tracks can retry their
+original FAST request when disabled. Leave internal tracks, non-native-rate
+tracks and outputs without a FastMixer alone.
 
-When an automatically sized AudioTrack is restored on FAST, reduce its effective
-queue to the requested number of HAL bursts, keeping its allocation
-non-decreasing. Exclude tracks with explicit frame counts or buffer-size API
-choices from this adjustment. The new state
-uses existing padding in the arm64 AudioTrack layout.
+When an automatically sized AudioTrack is restored on FAST, reduce its
+effective queue to the requested number of HAL bursts without decreasing
+the allocation. Preserve explicit frame counts and buffer-size API choices.
+The new state uses existing padding in the arm64 AudioTrack layout.
+
+Change-Id: I7b4706f60d99e78aacd9d6ff92a77a6d8af983b3
+---
+ media/libaudioclient/AudioTrack.cpp           | 18 +++++++++++
+ .../libaudioclient/include/media/AudioTrack.h |  2 ++
+ services/audioflinger/Effects.cpp             | 16 ++++++++++
+ services/audioflinger/IAfEffect.h             |  1 +
+ services/audioflinger/Threads.cpp             | 30 ++++++++++++++++++-
+ services/audioflinger/Threads.h               |  2 ++
+ 6 files changed, 68 insertions(+), 1 deletion(-)
 
 diff --git a/media/libaudioclient/AudioTrack.cpp b/media/libaudioclient/AudioTrack.cpp
+index 5456bed..8432194 100644
 --- a/media/libaudioclient/AudioTrack.cpp
 +++ b/media/libaudioclient/AudioTrack.cpp
-@@ -409,6 +409,7 @@
+@@ -409,6 +409,7 @@ status_t AudioTrack::set(
      mSessionId = sessionId;
      mChannelMask = channelMask;
      mReqFrameCount = mFrameCount = frameCount;
@@ -29,7 +43,7 @@ diff --git a/media/libaudioclient/AudioTrack.cpp b/media/libaudioclient/AudioTra
      mSampleRate = sampleRate;
      mOriginalSampleRate = sampleRate;
      mAttributes = pAttributes != nullptr ? *pAttributes : AUDIO_ATTRIBUTES_INITIALIZER;
-@@ -1354,6 +1355,7 @@
+@@ -1354,6 +1355,7 @@ ssize_t AudioTrack::setBufferSizeInFrames(size_t bufferSizeInFrames)
  
      ssize_t originalBufferSize = mProxy->getBufferSizeInFrames();
      ssize_t finalBufferSize  = mProxy->setBufferSizeInFrames((uint32_t) bufferSizeInFrames);
@@ -37,7 +51,7 @@ diff --git a/media/libaudioclient/AudioTrack.cpp b/media/libaudioclient/AudioTra
      if (originalBufferSize != finalBufferSize) {
          android::mediametrics::LogItem(mMetricsId)
                  .set(AMEDIAMETRICS_PROP_EVENT, AMEDIAMETRICS_PROP_EVENT_VALUE_SETBUFFERSIZE)
-@@ -2894,6 +2896,22 @@
+@@ -2894,6 +2896,22 @@ retry:
              return status;
          });
  
@@ -61,9 +75,10 @@ diff --git a/media/libaudioclient/AudioTrack.cpp b/media/libaudioclient/AudioTra
          if (originalStartThresholdInFrames != originalFrameCount) {
              // Note: mProxy->setStartThresholdInFrames() call is in the Proxy
 diff --git a/media/libaudioclient/include/media/AudioTrack.h b/media/libaudioclient/include/media/AudioTrack.h
+index a5057f6..b538e27 100644
 --- a/media/libaudioclient/include/media/AudioTrack.h
 +++ b/media/libaudioclient/include/media/AudioTrack.h
-@@ -1257,6 +1257,8 @@
+@@ -1257,6 +1257,8 @@ public:
  
      sp<AudioTrackThread>    mAudioTrackThread;
      bool                    mThreadCanCallJava;
@@ -73,12 +88,17 @@ diff --git a/media/libaudioclient/include/media/AudioTrack.h b/media/libaudiocli
      float                   mVolume[2];
      float                   mSendLevel;
 diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
+index e7ff0a8..b312969 100644
 --- a/services/audioflinger/Effects.cpp
 +++ b/services/audioflinger/Effects.cpp
-@@ -2977,6 +2977,10 @@
- static const effect_uuid_t kDapAidlImplUuid = { 0x9d4921da, 0x8225, 0x4f29, 0xaefa,
-                                               { 0x39, 0x53, 0x7a, 0x04, 0xbc, 0xaa } };
+@@ -2981,6 +2981,14 @@ static const effect_uuid_t SL_V4A_RE_ = // 90380da3-8536-4744-a6a3-5731970e640f
+ { 0x90380da3, 0x8536, 0x4744, 0xa6a3, {0x57, 0x31, 0x97, 0x0e, 0x64, 0x0f} };
+ const effect_uuid_t * const SL_V4A_RE = &SL_V4A_RE_;
  
++// AIDL vendor extensions share a type UUID; identify DAP by its implementation.
++static const effect_uuid_t kDapAidlImplUuid = { 0x9d4921da, 0x8225, 0x4f29, 0xaefa,
++                                              { 0x39, 0x53, 0x7a, 0x04, 0xbc, 0xaa } };
++
 +bool IAfEffectModule::isAidlDap(const effect_descriptor_t& desc) {
 +    return memcmp(&desc.uuid, &kDapAidlImplUuid, sizeof(effect_uuid_t)) == 0;
 +}
@@ -86,16 +106,15 @@ diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.c
  /* static */
  bool EffectChain::isEffectEligibleForBtNrecSuspend_l(const effect_uuid_t* type) {
      // Only NS and AEC are suspended when BtNRec is off
-@@ -2995,7 +2999,7 @@
+@@ -2999,6 +3007,7 @@ bool EffectChain::isEffectEligibleForSuspend(const effect_descriptor_t& desc)
           (memcmp(&desc.type, SL_IID_VISUALIZATION, sizeof(effect_uuid_t)) == 0) ||
           (memcmp(&desc.type, SL_IID_VOLUME, sizeof(effect_uuid_t)) == 0) ||
           (memcmp(&desc.type, SL_IID_DAP, sizeof(effect_uuid_t)) == 0) ||
--         (memcmp(&desc.uuid, &kDapAidlImplUuid, sizeof(effect_uuid_t)) == 0) ||
 +         IAfEffectModule::isAidlDap(desc) ||
+          (memcmp(&desc.type, SL_IID_DAP_SW, sizeof(effect_uuid_t)) == 0) ||
+          (memcmp(&desc.type, SL_V4A_RE, sizeof(effect_uuid_t)) == 0) ||
           (memcmp(&desc.type, SL_IID_DYNAMICSPROCESSING, sizeof(effect_uuid_t)) == 0))) {
-         return false;
-     }
-@@ -3138,6 +3142,13 @@
+@@ -3130,6 +3139,13 @@ bool EffectChain::isFastCompatible() const
  {
      audio_utils::lock_guard _l(mutex());
      for (const auto &effect : mEffects) {
@@ -110,9 +129,10 @@ diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.c
                  && effect->isImplementationSoftware()) {
              return false;
 diff --git a/services/audioflinger/IAfEffect.h b/services/audioflinger/IAfEffect.h
+index 7163897..28d8d26 100644
 --- a/services/audioflinger/IAfEffect.h
 +++ b/services/audioflinger/IAfEffect.h
-@@ -181,6 +181,7 @@
+@@ -181,6 +181,7 @@ public:
      virtual bool isHapticGenerator() const = 0;
      static bool isSpatializer(const effect_uuid_t* type);
      virtual bool isSpatializer() const = 0;
@@ -121,9 +141,10 @@ diff --git a/services/audioflinger/IAfEffect.h b/services/audioflinger/IAfEffect
  
      virtual status_t setHapticScale_l(int id, os::HapticScale hapticScale)
 diff --git a/services/audioflinger/Threads.cpp b/services/audioflinger/Threads.cpp
+index 7b54613..96bb003 100644
 --- a/services/audioflinger/Threads.cpp
 +++ b/services/audioflinger/Threads.cpp
-@@ -1803,13 +1803,41 @@
+@@ -1803,13 +1803,41 @@ void ThreadBase::onEffectEnable(const sp<IAfEffectModule>& effect) {
              mAfThreadCallback->onNonOffloadableGlobalEffectEnable();
          }
      }
@@ -167,9 +188,10 @@ diff --git a/services/audioflinger/Threads.cpp b/services/audioflinger/Threads.c
  
  sp<IAfEffectModule> ThreadBase::getEffect(audio_session_t sessionId,
 diff --git a/services/audioflinger/Threads.h b/services/audioflinger/Threads.h
+index cfba6fb..f552c34 100644
 --- a/services/audioflinger/Threads.h
 +++ b/services/audioflinger/Threads.h
-@@ -550,6 +550,8 @@
+@@ -550,6 +550,8 @@ public:
  
      void onEffectEnable(const sp<IAfEffectModule>& effect) final EXCLUDES_ThreadBase_Mutex;
      void onEffectDisable(const sp<IAfEffectModule>& effect) final EXCLUDES_ThreadBase_Mutex;
@@ -178,3 +200,6 @@ diff --git a/services/audioflinger/Threads.h b/services/audioflinger/Threads.h
  
      void startMelComputation_l(const sp<audio_utils::MelProcessor>& processor) override
              REQUIRES(audio_utils::AudioFlinger_Mutex);
+-- 
+2.43.0
+

@@ -1,5 +1,6 @@
+From c6b3271a2118bf5ab7fae640ea8b182144b5284f Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
-Date: Wed, 9 Sep 2026 16:30:37 +0900
+Date: Tue, 13 Oct 2026 14:56:31 +0900
 Subject: [PATCH] SystemUI: Split Dolby tile toggle and profile selection
 
 Give the LenovoParts Dolby tile a separate icon toggle target. Its main
@@ -7,11 +8,21 @@ surface opens a profile picker using the app's profile labels, while
 long press opens Dolby settings. Other custom tiles keep their existing
 click behavior. Include click-routing regression cases.
 
+Use the tile's TOGGLEABLE_TILE metadata during initialization and the
+exported QS_TILE_PREFERENCES router for long press instead of redundant
+Dolby-specific overrides. Retain the Dolby check in newTileState because
+it can run before the service manager exists and must enable the secondary
+target. Model the declared toggleable metadata in the Dolby test fixture.
+---
+ .../systemui/qs/external/CustomTileTest.kt    | 36 +++++++
+ .../systemui/qs/external/CustomTile.java      | 96 ++++++++++++++++++-
+ 2 files changed, 130 insertions(+), 2 deletions(-)
+
 diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/external/CustomTileTest.kt b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/external/CustomTileTest.kt
-index 3f6de6dc3..a46830198 100644
+index 3f6de6dc3..68d6a8b0a 100644
 --- a/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/external/CustomTileTest.kt
 +++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/qs/external/CustomTileTest.kt
-@@ -193,6 +193,41 @@ class CustomTileTest : SysuiTestCase() {
+@@ -193,6 +193,42 @@ class CustomTileTest : SysuiTestCase() {
      fun testRegularTileHasNotBooleanState() {
          assertFalse(customTile.state is QSTile.BooleanState)
          assertFalse(customTile.newTileState() is QSTile.BooleanState)
@@ -19,6 +30,7 @@ index 3f6de6dc3..a46830198 100644
 +    }
 +
 +    private fun createDolbyTile(): CustomTile {
++        `when`(tileServiceManager.isToggleableTile).thenReturn(true)
 +        val component = ComponentName(
 +            "com.lenovo.settings", "com.lenovo.settings.sound.dolby.DolbyTileService"
 +        )
@@ -54,7 +66,7 @@ index 3f6de6dc3..a46830198 100644
  
      @Test
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java b/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java
-index 5d35a69be..c63a96fe5 100644
+index 8642b7164..775d3294a 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java
 @@ -25,6 +25,7 @@ import android.content.Intent;
@@ -82,10 +94,10 @@ index 5d35a69be..c63a96fe5 100644
  import com.android.systemui.qs.tileimpl.QSTileImpl;
  import com.android.systemui.settings.DisplayTracker;
 +import com.android.systemui.statusbar.phone.SystemUIDialog;
+ import com.android.systemui.applocker.AxAppLockerHelper;
  
  import dagger.Lazy;
- import dagger.assisted.Assisted;
-@@ -114,6 +119,8 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
+@@ -115,6 +120,8 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
      private final TileServices mTileServices;
  
      private int mServiceUid = Process.INVALID_UID;
@@ -93,17 +105,8 @@ index 5d35a69be..c63a96fe5 100644
 +    private SystemUIDialog mDolbyProfileDialog;
  
      private final IUriGrantsManager mIUriGrantsManager;
- 
-@@ -161,7 +168,7 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
-                 mHost.removeTile(getTileSpec());
-             }
-         }
--        if (mServiceManager.isToggleableTile()) {
-+        if (mServiceManager.isToggleableTile() || isDolbyTile()) {
-             // Replace states with BooleanState
-             resetStates();
-         }
-@@ -370,6 +377,11 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
+     private final AxAppLockerHelper mAxAppLockerHelper;
+@@ -374,6 +381,11 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
      @Override
      protected void handleDestroy() {
          super.handleDestroy();
@@ -115,7 +118,7 @@ index 5d35a69be..c63a96fe5 100644
          if (mIsTokenGranted) {
              try {
                  if (DEBUG) Log.d(TAG, "Removing token");
-@@ -382,14 +394,21 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
+@@ -386,8 +398,11 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
  
      @Override
      public State newTileState() {
@@ -129,17 +132,7 @@ index 5d35a69be..c63a96fe5 100644
          }
          return new State();
      }
- 
-     @Override
-     public Intent getLongClickIntent() {
-+        if (isDolbyTile()) {
-+            return new Intent().setComponent(new ComponentName("com.lenovo.settings",
-+                    "com.lenovo.settings.sound.dolby.DolbySettingsActivity"));
-+        }
-         Intent i = new Intent(TileService.ACTION_QS_TILE_PREFERENCES);
-         i.setPackage(mComponent.getPackageName());
-         i = resolveIntent(i);
-@@ -411,6 +430,83 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
+@@ -415,6 +430,83 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
  
      @Override
      protected void handleClick(@Nullable Expandable expandable) {
@@ -223,3 +216,6 @@ index 5d35a69be..c63a96fe5 100644
          if (mTile.getState() == Tile.STATE_UNAVAILABLE) {
              return;
          }
+-- 
+2.43.0
+

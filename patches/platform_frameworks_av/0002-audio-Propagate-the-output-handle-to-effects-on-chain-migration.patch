@@ -1,25 +1,33 @@
-From 4e806270e875f30e26a6099c564130b9361de95d Mon Sep 17 00:00:00 2001
+From e917f45997da44c0634f843bdc6c7c247082e6a1 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Tue, 8 Sep 2026 01:57:11 +0900
-Subject: [PATCH 2/2] audio: Propagate io handle on effect chain migration
+Subject: [PATCH] audio: Propagate the output handle to effects on chain
+ migration
 
-EFFECT_CMD_OFFLOAD carries the io handle that vendor effects
-(e.g. Dolby DAP) use to re-key internal state such as pregain
-observers. Transmit it unconditionally on setOffloaded and
-re-issue it from EffectChain::setThread when the io changes,
-so migrated chains keep volume coupling working.
+EFFECT_CMD_OFFLOAD also carries the output handle that vendor effects use
+to re-key output-dependent state. Transmit it unconditionally from
+setOffloaded and re-issue it from EffectChain::setThread when the handle
+changes, including for effects that do not support offload. Propagate the
+new handle into AIDL common parameters for non-proxy effects as well.
+
+DAP keeps its pregain observer output separate from AIDL common.ioHandle.
+Send vendor parameter 20 for the known DAP implementation when the HAL
+adapter receives a valid output handle. Send it even when common already
+matches so a failed update can be retried on the next notification. This
+complements the migration notification and restores volume tracking after
+output changes.
 
 Change-Id: I887f01add7a6c8bef23bbcd6512f74a6028aa5d0
 ---
- .../impl/EffectConversionHelperAidl.cpp       | 12 ++++-----
- services/audioflinger/Effects.cpp             | 25 ++++++++++++++-----
- 2 files changed, 25 insertions(+), 12 deletions(-)
+ .../impl/EffectConversionHelperAidl.cpp       | 27 ++++++++++++++-----
+ services/audioflinger/Effects.cpp             | 22 ++++++++++-----
+ 2 files changed, 37 insertions(+), 12 deletions(-)
 
 diff --git a/media/libaudiohal/impl/EffectConversionHelperAidl.cpp b/media/libaudiohal/impl/EffectConversionHelperAidl.cpp
-index f719d97..02a8d1f 100644
+index f719d97..963c585 100644
 --- a/media/libaudiohal/impl/EffectConversionHelperAidl.cpp
 +++ b/media/libaudiohal/impl/EffectConversionHelperAidl.cpp
-@@ -406,18 +406,18 @@ status_t EffectConversionHelperAidl::handleSetOffload(uint32_t cmdSize, const vo
+@@ -406,18 +406,33 @@ status_t EffectConversionHelperAidl::handleSetOffload(uint32_t cmdSize, const vo
                offload->isOffload ? "true" : "false", offload->ioHandle);
          const auto& effectProxy = std::static_pointer_cast<EffectProxy>(mEffect);
          RETURN_STATUS_IF_ERROR(statusTFromBinderStatus(effectProxy->setOffloadParam(offload)));
@@ -41,27 +49,40 @@ index f719d97..02a8d1f 100644
 +        Parameter aidlParam = UNION_MAKE(Parameter, common, mCommon);
 +        RETURN_STATUS_IF_ERROR(statusTFromBinderStatus(mEffect->setParameter(aidlParam)));
 +    }
++    // This DAP implementation keeps its pregain observer's output separate from
++    // Parameter::common. Its vendor parameter 20 updates that output and re-registers
++    // the observer. Send it even when common already matches, so a failed update can
++    // be retried on the next notification.
++    static const effect_uuid_t kDapImplUuid = {
++            0x9d4921da, 0x8225, 0x4f29, 0xaefa, {0x39, 0x53, 0x7a, 0x04, 0xbc, 0xaa}};
++    const auto uuid = VALUE_OR_RETURN_STATUS(
++            ::aidl::android::aidl2legacy_AudioUuid_audio_uuid_t(mDesc.common.id.uuid));
++    if (!mIsProxyEffect && offload->ioHandle != AUDIO_IO_HANDLE_NONE &&
++        memcmp(&uuid, &kDapImplUuid, sizeof(uuid)) == 0) {
++        uint32_t command[] = {0, sizeof(int32_t), sizeof(int32_t), 20,
++                              static_cast<uint32_t>(offload->ioHandle)};
++        EffectParamReader reader(*reinterpret_cast<effect_param_t*>(command));
++        RETURN_STATUS_IF_ERROR(setParameter(reader));
++    }
      return *static_cast<int32_t*>(pReplyData) = OK;
  }
  
 diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
-index 1c12164..f501065 100644
+index b312969..447d8c1 100644
 --- a/services/audioflinger/Effects.cpp
 +++ b/services/audioflinger/Effects.cpp
-@@ -1530,7 +1530,11 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
+@@ -1533,7 +1533,9 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
          return mStatus;
      }
      status_t status = NO_ERROR;
 -    if ((mDescriptor.flags & EFFECT_FLAG_OFFLOAD_SUPPORTED) != 0) {
 +    // Always transmit EFFECT_CMD_OFFLOAD on chain migration: the command also carries the
-+    // io handle update, which vendor effects (e.g. Dolby DAP) rely on to re-key internal
-+    // state (pregain observers) after the chain moves to a new thread. mOffloaded remains
-+    // gated on OFFLOAD_SUPPORTED so offload behavior is unchanged.
++    // io handle update for the HAL adapter after the chain moves to a new thread.
 +    {
          status_t cmdStatus;
          uint32_t size = sizeof(status_t);
          effect_offload_param_t cmd;
-@@ -1546,11 +1550,6 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
+@@ -1549,11 +1551,6 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
              status = cmdStatus;
          }
          mOffloaded = (status == NO_ERROR) ? offloaded : false;
@@ -73,7 +94,7 @@ index 1c12164..f501065 100644
      }
      ALOGV("%s offloaded %d io %d status %d", __func__, offloaded, io, status);
      return status;
-@@ -3086,7 +3085,21 @@ void EffectChain::setThread(const sp<IAfThreadBase>& thread)
+@@ -3097,7 +3094,20 @@ void EffectChain::setThread(const sp<IAfThreadBase>& thread)
                  thread->frameCount();
      }
      audio_utils::lock_guard _l(mutex());
@@ -82,9 +103,8 @@ index 1c12164..f501065 100644
 +    const audio_io_handle_t newIo = mEffectCallback->io();
 +    // When the chain is attached to a different thread (e.g. effect chain migration
 +    // between output threads), the io handle changed but existing effect modules were
-+    // created with the old io and were never notified.  Vendor effects such as Dolby DAP
-+    // rely on EFFECT_CMD_OFFLOAD (which carries the io handle) to re-key internal state
-+    // (e.g. pregain observers).  Re-issue the command whenever the io actually changed.
++    // created with the old io and were never notified. Re-issue EFFECT_CMD_OFFLOAD
++    // so the HAL adapter can update common and any vendor-specific output state.
 +    if (newIo != oldIo) {
 +        for (const auto& effect : mEffects) {
 +            if (effect->status() == NO_ERROR) {

@@ -1,0 +1,35 @@
+From 14c2fafb83424cd9baec325853ec0d7afde1e1f4 Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Wed, 2 Sep 2026 17:56:00 +0900
+Subject: [PATCH] PAL: Fix the ChargerListener epoll header conflict
+
+Use the public sys/epoll.h header without also including the private bionic
+bits/epoll_event.h header, which redefines struct epoll_event when building
+libaudiochargerlistener. Keep the remaining standard headers on Android too.
+
+Change-Id: Ieb946a85a9f7534bc34df8cc052bd8f607c79ad4
+---
+ utils/inc/ChargerListener.h | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/utils/inc/ChargerListener.h b/utils/inc/ChargerListener.h
+index 22b4dac..91c9494 100644
+--- a/utils/inc/ChargerListener.h
++++ b/utils/inc/ChargerListener.h
+@@ -30,13 +30,9 @@
+ #define _CHARGER_LISTENER_H_
+ 
+ #include <sys/epoll.h>
+-#ifdef ANDROID
+-#include <bits/epoll_event.h>
+-#else
+ #include <fcntl.h>
+ #include <cstring>
+ #include <functional>
+-#endif
+ 
+ #define MAX_EVENTS 3
+ 
+-- 
+2.43.0
+

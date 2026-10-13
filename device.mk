@@ -5,9 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Use the stock composer binary instead of the CAF service.
-TARGET_USES_PREBUILT_DISPLAY_COMPOSER := true
-
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/lenovo/elden/elden-vendor.mk)
 
@@ -90,7 +87,6 @@ PRODUCT_PACKAGES += \
     libagm_mixer_plugin \
     libagm_pcm_plugin \
     libagmclient \
-    libagmmixer \
     libagmipcservice \
     libaudiochargerlistener \
     libaudiopreprocessing \

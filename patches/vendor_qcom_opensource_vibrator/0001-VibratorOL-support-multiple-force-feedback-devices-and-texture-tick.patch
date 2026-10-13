@@ -1,6 +1,25 @@
+From cad7028a54ed79bd7df48073de4bed36b7a6bf0c Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
-Date: Sat, 29 Aug 2026 21:16:39 +0900
-Subject: [PATCH] VibratorOL: Support multiple force feedback devices
+Date: Thu, 1 Oct 2026 19:18:14 +0900
+Subject: [PATCH] VibratorOL: Support multiple force feedback devices and
+ texture tick
+
+Support Elden's multiple force-feedback devices and stock kernel effect
+aliases behind the elden_extensions build option. Keep device-specific
+service declarations outside the generic vibrator service and provide the
+composition lifecycle needed by this force-feedback implementation.
+
+Advertise and accept TEXTURE_TICK with the Elden extensions. The stock
+kernel has no dedicated texture-tick pattern, so map it to the framework's
+TICK fallback while leaving other configurations unchanged.
+
+Change-Id: Ie244d8e75727f8c40c6865aef521d1f070e27c96
+---
+ aidl/Android.bp              |  15 +-
+ aidl/VibratorOL/Android.bp   |   3 +
+ aidl/VibratorOL/Vibrator.cpp | 704 ++++++++++++++++++++++++++++++++++-
+ aidl/VibratorOL/Vibrator.h   |  39 +-
+ 4 files changed, 748 insertions(+), 13 deletions(-)
 
 diff --git a/aidl/Android.bp b/aidl/Android.bp
 index e05ee96..895b3dd 100644
@@ -50,7 +69,7 @@ index fb2d3d9..84a8390 100644
      srcs: [
          "Vibrator.cpp",
 diff --git a/aidl/VibratorOL/Vibrator.cpp b/aidl/VibratorOL/Vibrator.cpp
-index a5c58e1..981adce 100644
+index a5c58e1..abeb6cc 100644
 --- a/aidl/VibratorOL/Vibrator.cpp
 +++ b/aidl/VibratorOL/Vibrator.cpp
 @@ -28,10 +28,14 @@
@@ -68,7 +87,7 @@ index a5c58e1..981adce 100644
  #include <log/log.h>
  #include <string.h>
  #include <unistd.h>
-@@ -59,6 +63,23 @@ namespace vibrator {
+@@ -59,6 +63,26 @@ namespace vibrator {
  #define NAME_BUF_SIZE           32
  #define PRIMITIVE_ID_MASK       0x8000
  #define MAX_PATTERN_ID          32767
@@ -79,6 +98,9 @@ index a5c58e1..981adce 100644
 +#ifdef ELDEN_VIBRATOR_EXTENSIONS
 +/* The Elden kernel uses the stock effect-number aliases for FF_CUSTOM. */
 +static int16_t mapKernelEffectId(int effectId) {
++    /* No stock pattern exists for TEXTURE_TICK; use the framework fallback. */
++    if (effectId == static_cast<int>(Effect::TEXTURE_TICK))
++        return static_cast<int16_t>(Effect::TICK);
 +    if (effectId == 4 || effectId > MAX_STOCK_EFFECT_ID)
 +        return 3;
 +    return effectId > 1 ? effectId : 1;
@@ -92,7 +114,7 @@ index a5c58e1..981adce 100644
  
  #define MSM_CPU_LAHAINA         415
  #define APQ_CPU_LAHAINA         439
-@@ -99,6 +120,15 @@ InputFFDevice::InputFFDevice()
+@@ -99,6 +123,15 @@ InputFFDevice::InputFFDevice()
      int fd, ret;
      int soc = property_get_int32("ro.vendor.qti.soc_id", -1);
  
@@ -108,7 +130,7 @@ index a5c58e1..981adce 100644
      mVibraFd = INVALID_VALUE;
      mSupportGain = false;
      mSupportEffects = false;
-@@ -106,6 +136,7 @@ InputFFDevice::InputFFDevice()
+@@ -106,6 +139,7 @@ InputFFDevice::InputFFDevice()
      mCurrAppId = INVALID_VALUE;
      mCurrMagnitude = 0x7fff;
      mInExternalControl = false;
@@ -116,7 +138,7 @@ index a5c58e1..981adce 100644
  
      dp = opendir(INPUT_DIR);
      if (!dp) {
-@@ -113,7 +144,9 @@ InputFFDevice::InputFFDevice()
+@@ -113,7 +147,9 @@ InputFFDevice::InputFFDevice()
          return;
      }
  
@@ -126,7 +148,7 @@ index a5c58e1..981adce 100644
      while ((dir = readdir(dp)) != NULL){
          if (dir->d_name[0] == '.' &&
              (dir->d_name[1] == '\0' ||
-@@ -150,6 +183,9 @@ InputFFDevice::InputFFDevice()
+@@ -150,6 +186,9 @@ InputFFDevice::InputFFDevice()
          }
  
          ALOGI("%s is detected at %s\n", name, devicename);
@@ -136,7 +158,7 @@ index a5c58e1..981adce 100644
          ret = TEMP_FAILURE_RETRY(ioctl(fd, EVIOCGBIT(EV_FF, sizeof(ffBitmask)), ffBitmask));
          if (ret == -1) {
              ALOGE("ioctl failed, errno = %d", errno);
-@@ -159,16 +195,39 @@ InputFFDevice::InputFFDevice()
+@@ -159,16 +198,39 @@ InputFFDevice::InputFFDevice()
  
          if (test_bit(FF_CONSTANT, ffBitmask) ||
                  test_bit(FF_PERIODIC, ffBitmask)) {
@@ -176,7 +198,7 @@ index a5c58e1..981adce 100644
              switch (soc) {
              case MSM_CPU_LAHAINA:
              case APQ_CPU_LAHAINA:
-@@ -184,13 +243,29 @@ InputFFDevice::InputFFDevice()
+@@ -184,13 +246,29 @@ InputFFDevice::InputFFDevice()
              case QCS_CPU_KALAMAP:
              case MSM_CPU_PINEAPPLE:
              case MSM_CPU_SUN:
@@ -206,7 +228,7 @@ index a5c58e1..981adce 100644
          }
  
          close(fd);
-@@ -199,8 +274,21 @@ InputFFDevice::InputFFDevice()
+@@ -199,8 +277,21 @@ InputFFDevice::InputFFDevice()
      closedir(dp);
  }
  
@@ -228,7 +250,7 @@ index a5c58e1..981adce 100644
  }
  
  /** Play vibration
-@@ -221,6 +309,201 @@ bool InputFFDevice::isPresent() {
+@@ -221,6 +312,201 @@ bool InputFFDevice::isPresent() {
   *                    kernel driver, and the rest two parameters are used for returning
   *                    back the real playing length from kernel driver.
   */
@@ -430,7 +452,7 @@ index a5c58e1..981adce 100644
  int InputFFDevice::play(int effectId, uint32_t timeoutMs, long *playLengthMs) {
      struct ff_effect effect;
      struct input_event play;
-@@ -317,6 +600,7 @@ errout:
+@@ -317,6 +603,7 @@ errout:
      mtx.unlock();
      return ret;
  }
@@ -438,7 +460,7 @@ index a5c58e1..981adce 100644
  
  int InputFFDevice::on(int32_t timeoutMs) {
      return play(INVALID_VALUE, timeoutMs, NULL);
-@@ -327,6 +611,50 @@ int InputFFDevice::off() {
+@@ -327,6 +614,50 @@ int InputFFDevice::off() {
  }
  
  int InputFFDevice::setAmplitude(uint8_t amplitude) {
@@ -489,7 +511,7 @@ index a5c58e1..981adce 100644
      int32_t tmp;
      int ret;
      struct input_event ie;
-@@ -348,9 +676,36 @@ int InputFFDevice::setAmplitude(uint8_t amplitude) {
+@@ -348,9 +679,36 @@ int InputFFDevice::setAmplitude(uint8_t amplitude) {
  
      mCurrMagnitude = tmp;
      return 0;
@@ -526,7 +548,7 @@ index a5c58e1..981adce 100644
      if (effectId > MAX_PATTERN_ID) {
          ALOGE("effect id %d exceeds %d", effectId, MAX_PATTERN_ID);
          return -1;
-@@ -371,9 +726,32 @@ int InputFFDevice::playEffect(int effectId, EffectStrength es, long *playLengthM
+@@ -371,9 +729,32 @@ int InputFFDevice::playEffect(int effectId, EffectStrength es, long *playLengthM
      }
  
      return play(effectId, INVALID_VALUE, playLengthMs);
@@ -559,7 +581,7 @@ index a5c58e1..981adce 100644
      int32_t tmp;
      int ret = 0;
  
-@@ -391,6 +769,7 @@ int InputFFDevice::playPrimitive(int primitiveId, float amplitude, long *playLen
+@@ -391,6 +772,7 @@ int InputFFDevice::playPrimitive(int primitiveId, float amplitude, long *playLen
          ALOGE("Failed to play primitive %d", primitiveId);
  
      return ret;
@@ -567,7 +589,7 @@ index a5c58e1..981adce 100644
  }
  
  LedVibratorDevice::LedVibratorDevice() {
-@@ -516,6 +895,10 @@ VibratorOL::VibratorOL() {
+@@ -516,6 +898,10 @@ VibratorOL::VibratorOL() {
      pipefd[0] = INVALID_VALUE;
      pipefd[1] = INVALID_VALUE;
      inComposition = false;
@@ -578,7 +600,7 @@ index a5c58e1..981adce 100644
  
      if (!ff.mSupportEffects)
          return;
-@@ -551,7 +934,81 @@ pipefd_close:
+@@ -551,7 +937,81 @@ pipefd_close:
      pipefd[1] = INVALID_VALUE;
  }
  
@@ -660,7 +682,7 @@ index a5c58e1..981adce 100644
      if (epollfd != INVALID_VALUE)
          close(epollfd);
      if (pipefd[0] != INVALID_VALUE)
-@@ -574,17 +1031,23 @@ ndk::ScopedAStatus VibratorOL::getCapabilities(int32_t* _aidl_return) {
+@@ -574,17 +1034,23 @@ ndk::ScopedAStatus VibratorOL::getCapabilities(int32_t* _aidl_return) {
          *_aidl_return |= IVibrator::CAP_AMPLITUDE_CONTROL;
      if (ff.mSupportEffects) {
          *_aidl_return |= IVibrator::CAP_PERFORM_CALLBACK;
@@ -687,7 +709,7 @@ index a5c58e1..981adce 100644
      }
      if (ff.mSupportExternalControl)
          *_aidl_return |= IVibrator::CAP_EXTERNAL_CONTROL;
-@@ -594,6 +1057,22 @@ ndk::ScopedAStatus VibratorOL::getCapabilities(int32_t* _aidl_return) {
+@@ -594,6 +1060,22 @@ ndk::ScopedAStatus VibratorOL::getCapabilities(int32_t* _aidl_return) {
  }
  
  ndk::ScopedAStatus VibratorOL::off() {
@@ -710,7 +732,7 @@ index a5c58e1..981adce 100644
      int ret;
      int composeEven = STOP_COMPOSE;
  
-@@ -614,16 +1093,30 @@ ndk::ScopedAStatus VibratorOL::off() {
+@@ -614,16 +1096,30 @@ ndk::ScopedAStatus VibratorOL::off() {
      }
  
      return ndk::ScopedAStatus::ok();
@@ -741,7 +763,7 @@ index a5c58e1..981adce 100644
  
      ALOGD("Vibrator on for timeoutMs: %d", timeoutMs);
      if (ledVib.mDetected)
-@@ -655,6 +1148,13 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
+@@ -655,6 +1151,13 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
      if (ledVib.mDetected)
          return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
  
@@ -755,7 +777,20 @@ index a5c58e1..981adce 100644
      ALOGD("Vibrator perform effect %d", effect);
  
      if (Offload.mEnabled == 1) {
-@@ -674,6 +1174,10 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
+@@ -665,7 +1168,12 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
+     }
+ #ifndef USE_EFFECT_STREAM
+     else {
++#ifdef ELDEN_VIBRATOR_EXTENSIONS
++         if ((effect < Effect::CLICK || effect > Effect::HEAVY_CLICK) &&
++             effect != Effect::TEXTURE_TICK)
++#else
+          if (effect < Effect::CLICK || effect > Effect::HEAVY_CLICK)
++#endif
+              return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
+     }
+ #endif
+@@ -674,6 +1182,10 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
          return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
  
      ret = ff.playEffect((static_cast<int>(effect)), es, &playLengthMs);
@@ -766,7 +801,7 @@ index a5c58e1..981adce 100644
      if (ret != 0)
          return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_SERVICE_SPECIFIC));
  
-@@ -694,6 +1198,11 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
+@@ -694,6 +1206,11 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
      if (ledVib.mDetected)
          return ndk::ScopedAStatus::ok();
  
@@ -778,7 +813,21 @@ index a5c58e1..981adce 100644
          if (Offload.mEnabled == 1) {
              *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
                               Effect::POP, Effect::HEAVY_CLICK, Effect::RINGTONE_12,
-@@ -713,6 +1222,17 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
+@@ -701,8 +1218,13 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
+             return ndk::ScopedAStatus::ok();
+         }
+ #ifndef USE_EFFECT_STREAM
++#ifdef ELDEN_VIBRATOR_EXTENSIONS
++        *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
++                         Effect::POP, Effect::HEAVY_CLICK, Effect::TEXTURE_TICK};
++#else
+         *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
+                          Effect::POP, Effect::HEAVY_CLICK};
++#endif
+ #else
+     for (int32_t effectId = static_cast<int32_t>(Effect::CLICK);
+          effectId <= static_cast<int32_t>(Effect::TEXTURE_TICK);
+@@ -713,6 +1235,17 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
          if (stream)
              _aidl_return->push_back(static_cast<Effect>(effectId));
      }
@@ -796,7 +845,7 @@ index a5c58e1..981adce 100644
  #endif
  
      return ndk::ScopedAStatus::ok();
-@@ -730,7 +1250,7 @@ ndk::ScopedAStatus VibratorOL::setAmplitude(float amplitude) {
+@@ -730,7 +1263,7 @@ ndk::ScopedAStatus VibratorOL::setAmplitude(float amplitude) {
  
      ALOGD("Vibrator set amplitude: %f", amplitude);
  
@@ -805,7 +854,7 @@ index a5c58e1..981adce 100644
          return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_ILLEGAL_ARGUMENT));
  
      if (ff.mInExternalControl)
-@@ -767,6 +1287,11 @@ ndk::ScopedAStatus VibratorOL::getCompositionSizeMax(int32_t* maxSize) {
+@@ -767,6 +1300,11 @@ ndk::ScopedAStatus VibratorOL::getCompositionSizeMax(int32_t* maxSize) {
  }
  
  ndk::ScopedAStatus VibratorOL::getSupportedPrimitives(std::vector<CompositePrimitive>* supported) {
@@ -817,7 +866,7 @@ index a5c58e1..981adce 100644
  #ifndef USE_EFFECT_STREAM
      *supported =  {
          CompositePrimitive::NOOP,   CompositePrimitive::CLICK,
-@@ -856,12 +1381,27 @@ ndk::ScopedAStatus VibratorOL::getPrimitiveDuration(CompositePrimitive primitive
+@@ -856,12 +1394,27 @@ ndk::ScopedAStatus VibratorOL::getPrimitiveDuration(CompositePrimitive primitive
      uint32_t primitive_id = static_cast<uint32_t>(primitive);
      int ret = 0;
  
@@ -848,7 +897,7 @@ index a5c58e1..981adce 100644
  
      ALOGD("primitive-%d duration is %dms", primitive, *durationMs);
      return ndk::ScopedAStatus::ok();
-@@ -885,6 +1425,98 @@ ndk::ScopedAStatus VibratorOL::getPrimitiveDuration(CompositePrimitive primitive
+@@ -885,6 +1438,98 @@ ndk::ScopedAStatus VibratorOL::getPrimitiveDuration(CompositePrimitive primitive
  void VibratorOL::composePlayThread(VibratorOL *vibrator,
                              const std::vector<CompositeEffect>& composite,
                              const std::shared_ptr<IVibratorCallback>& callback){
@@ -947,7 +996,7 @@ index a5c58e1..981adce 100644
      struct epoll_event events;
      long playLengthMs = 0;
      int nfd = 0;
-@@ -912,7 +1544,8 @@ void VibratorOL::composePlayThread(VibratorOL *vibrator,
+@@ -912,7 +1557,8 @@ void VibratorOL::composePlayThread(VibratorOL *vibrator,
              }
          }
  
@@ -957,7 +1006,7 @@ index a5c58e1..981adce 100644
          nfd = epoll_wait(vibrator->epollfd, &events, 1, playLengthMs);
          if (nfd == -1 && (errno != EINTR)) {
              ALOGE("Failed to wait sleep playLengthMs, error=%d", errno);
-@@ -960,10 +1593,49 @@ void VibratorOL::composePlayThread(VibratorOL *vibrator,
+@@ -960,10 +1606,49 @@ void VibratorOL::composePlayThread(VibratorOL *vibrator,
          callback->onComplete();
  
      vibrator->inComposition = false;
@@ -1007,7 +1056,7 @@ index a5c58e1..981adce 100644
      int status, nfd = 0, durationMs = 0, timeoutMs = 0;
      struct epoll_event events;
  
-@@ -1021,10 +1693,13 @@ ndk::ScopedAStatus VibratorOL::compose(const std::vector<CompositeEffect>& compo
+@@ -1021,10 +1706,13 @@ ndk::ScopedAStatus VibratorOL::compose(const std::vector<CompositeEffect>& compo
  
      inComposition = true;
      composeThread = std::thread(composePlayThread, this, composite, callback);
@@ -1109,3 +1158,6 @@ index 1a4f22a..aaebb93 100644
  };
  
  }  // namespace vibrator
+-- 
+2.43.0
+
