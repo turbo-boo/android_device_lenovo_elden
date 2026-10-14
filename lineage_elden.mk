@@ -16,6 +16,10 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # before the Lineage config is inherited, which is where the app is added.
 TARGET_EXCLUDES_AUDIOFX := true
 
+# Ship adb_root and su in non-user builds so Developer options offers
+# "Rooted debugging". The Lineage config checks this when it is inherited.
+WITH_SU := true
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 
