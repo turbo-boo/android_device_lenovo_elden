@@ -89,22 +89,13 @@ BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
-BOARD_CUSTOM_DTBOIMG_MK := $(DEVICE_PATH)/dtbo.mk
-BOARD_USES_QCOM_MERGE_DTBS_SCRIPT := true
+BOARD_KERNEL_SEPARATED_DTBO := true
 TARGET_NEEDS_DTBOIMAGE := true
 
-TARGET_KERNEL_SOURCE := kernel/lenovo/sm8750
-TARGET_KERNEL_CONFIG := \
-    gki_defconfig \
-    vendor/sun_perf.config
-TARGET_KERNEL_CLANG_VERSION := r510928
-
-# Optimize vmlinux with Google's GKI AutoFDO profile, as the
-# kernel_aarch64_autofdo Bazel target does (autofdo_gki.fragment). Lineage
-# only merges fragments named *.config, hence the device-side copy.
-TARGET_KERNEL_CONFIG_EXT := $(DEVICE_PATH)/configs/kernel/autofdo.config
-TARGET_KERNEL_ADDITIONAL_FLAGS += \
-    CLANG_AUTOFDO_PROFILE=$(abspath $(TARGET_KERNEL_SOURCE))/android/gki/aarch64/afdo/kernel.afdo
+TARGET_KERNEL_PLATFORM_TARGET := sun_perf
+TARGET_KERNEL_SOURCE := vendor/lenovo/sm8750
+TARGET_KERNEL_UNSAFE_DDK_HEADERS := true
+TARGET_KERNEL_VERSION := 6.12
 
 # Kernel modules
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(DEVICE_PATH)/modules.blocklist
@@ -113,46 +104,6 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(BOARD_VENDOR_KERNEL_MODU
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.vendor_boot))
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.recovery))
 BOOT_KERNEL_MODULES := $(strip $(shell cat $(DEVICE_PATH)/modules.list.vendor_boot))
-SYSTEM_KERNEL_MODULES := $(strip $(shell cat $(DEVICE_PATH)/modules.list.system_dlkm))
-
-TARGET_KERNEL_EXT_MODULE_ROOT := kernel/lenovo/sm8750-modules
-TARGET_KERNEL_EXT_MODULES := \
-    qcom/opensource/mmrm-driver \
-    qcom/opensource/mm-drivers/hw_fence \
-    qcom/opensource/mm-drivers/msm_ext_display \
-    qcom/opensource/mm-drivers/sync_fence \
-    qcom/opensource/securemsm-kernel \
-    qcom/opensource/audio-kernel \
-    qcom/opensource/synx-kernel \
-    qcom/opensource/camera-kernel \
-    qcom/opensource/data-kernel/drivers/smem-mailbox \
-    qcom/opensource/datarmnet-ext/mem \
-    qcom/opensource/dataipa/drivers/platform/msm \
-    qcom/opensource/datarmnet/core \
-    qcom/opensource/datarmnet-ext/aps \
-    qcom/opensource/datarmnet-ext/offload \
-    qcom/opensource/datarmnet-ext/perf \
-    qcom/opensource/datarmnet-ext/perf_tether \
-    qcom/opensource/datarmnet-ext/sch \
-    qcom/opensource/datarmnet-ext/shs \
-    qcom/opensource/datarmnet-ext/wlan \
-    qcom/opensource/display-drivers/msm \
-    qcom/opensource/dsp-kernel \
-    qcom/opensource/eva-kernel \
-    qcom/opensource/graphics-kernel \
-    qcom/opensource/spu-kernel \
-    qcom/opensource/video-driver \
-    qcom/opensource/touch-drivers \
-    qcom/opensource/wlan/platform \
-    qcom/opensource/wlan/qcacld-3.0/.kiwi_v2 \
-    qcom/opensource/wlan/qcacld-3.0/.peach \
-    qcom/opensource/wlan/qcacld-3.0/.peach_v2 \
-    qcom/opensource/wlan/qcacld-3.0/.qca6750 \
-    qcom/opensource/wlan/qcacld-3.0/.wcn7750 \
-    qcom/opensource/bt-kernel \
-    nxp/opensource/driver \
-    st/opensource/driver \
-    st/opensource/eSE-driver
 
 # Metadata
 BOARD_USES_METADATA_PARTITION := true
