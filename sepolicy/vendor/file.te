@@ -4,6 +4,7 @@ type proc_panel_direction, proc_type, fs_type;
 type proc_edge_zone, proc_type, fs_type;
 type proc_high_report_rate, proc_type, fs_type;
 type proc_report_threshold, proc_type, fs_type;
+type proc_game_edge, proc_type, fs_type;
 
 type aac_richtap_dev_device, dev_type;
 type lenovocust_block_device, dev_type;
