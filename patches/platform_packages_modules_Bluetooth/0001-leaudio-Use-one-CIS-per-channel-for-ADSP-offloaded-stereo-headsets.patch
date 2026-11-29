@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From b134d0dcf9a3f16122302b2433643eae72e04b19 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Fri, 23 Oct 2026 17:50:00 +0900
 Subject: [PATCH] leaudio: Use one CIS per channel for ADSP offloaded stereo
@@ -13,12 +13,16 @@ listener hears a downmix duplicated on both sides.
 When the codec runs on the ADSP and the device exposes at least two
 sink ASEs, use STEREO_TWO_CISES_PER_DEVICE so every channel gets its own
 CIS, as the offload path expects.
+
+If no configuration supports two CISes, fall back to the one CIS
+configurations so the context can still stream.
 ---
- system/bta/le_audio/device_groups.cc | 12 ++++++++++++
- 1 file changed, 12 insertions(+)
+ system/bta/le_audio/device_groups.cc | 44 ++++++++++++++++++++++++----
+ system/bta/le_audio/device_groups.h  |  3 +-
+ 2 files changed, 41 insertions(+), 6 deletions(-)
 
 diff --git a/system/bta/le_audio/device_groups.cc b/system/bta/le_audio/device_groups.cc
-index 69e444e..c8e4342 100644
+index 69e444e..6c8b85c 100644
 --- a/system/bta/le_audio/device_groups.cc
 +++ b/system/bta/le_audio/device_groups.cc
 @@ -1433,6 +1433,18 @@ types::LeAudioConfigurationStrategy LeAudioDeviceGroup::GetGroupSinkStrategy() c
@@ -40,6 +44,83 @@ index 69e444e..c8e4342 100644
        return types::LeAudioConfigurationStrategy::STEREO_ONE_CIS_PER_DEVICE;
      };
      strategy_ = strategy_selector(types::kLeAudioDirectionSink);
+@@ -1575,12 +1587,17 @@ void LeAudioDeviceGroup::CigConfiguration::GetCisCount(LeAudioContextType contex
+     log::warn("No valid group configuration is currently available, looking into PAC records.");
+   }
+ 
+-  // For non-LC3 codecs like Opus, we should base the strategy calcualation based on the config
++  // Derive the strategy from the config for non-LC3 codecs and ADSP fallback.
++  const auto group_strategy = group_->GetGroupSinkStrategy();
+   const bool derive_strategy_from_config =
+-          current_config && com_android_bluetooth_flags_leaudio_add_opus_hi_res_codec_type();
++          current_config &&
++          (com_android_bluetooth_flags_leaudio_add_opus_hi_res_codec_type() ||
++           (CodecManager::GetInstance()->GetCodecLocation() == types::CodecLocation::ADSP &&
++            group_strategy ==
++                    types::LeAudioConfigurationStrategy::STEREO_TWO_CISES_PER_DEVICE));
+   auto strategy = derive_strategy_from_config
+                           ? group_->FindGroupStrategyForConfig(current_config.get())
+-                          : group_->GetGroupSinkStrategy();
++                          : group_strategy;
+   log::debug(
+           "{} {}, strategy {}, group avail sink ases: {}, "
+           "group avail source ases {} "
+@@ -1977,7 +1994,8 @@ static bool CheckIfStrategySupported(types::LeAudioConfigurationStrategy strateg
+  */
+ bool LeAudioDeviceGroup::IsAudioSetConfigurationSupported(
+         const CodecManager::UnicastConfigurationRequirements& requirements,
+-        const types::AudioSetConfiguration* audio_set_conf, bool use_preference) const {
++        const types::AudioSetConfiguration* audio_set_conf, bool use_preference,
++        bool allow_stereo_one_cis_fallback) const {
+   /* TODO For now: set ase if matching with first pac.
+    * 1) We assume as well that devices will match requirements in order
+    *    e.g. 1 Device - 1 Requirement, 2 Device - 2 Requirement etc.
+@@ -2053,7 +2071,11 @@ bool LeAudioDeviceGroup::IsAudioSetConfigurationSupported(
+             device_cnt, ase_cnt, max_required_ase_per_dev, static_cast<int>(strategy),
+             (int)required_snk_strategy);
+ 
+-    if (direction == types::kLeAudioDirectionSink && strategy != required_snk_strategy) {
++    if (direction == types::kLeAudioDirectionSink && strategy != required_snk_strategy &&
++        !(allow_stereo_one_cis_fallback &&
++          required_snk_strategy ==
++                  types::LeAudioConfigurationStrategy::STEREO_TWO_CISES_PER_DEVICE &&
++          strategy == types::LeAudioConfigurationStrategy::STEREO_ONE_CIS_PER_DEVICE)) {
+       log::debug("Sink strategy mismatch group!=cfg.entry ({}!={})",
+                  static_cast<int>(required_snk_strategy), static_cast<int>(strategy));
+       return false;
+@@ -2604,6 +2626,18 @@ std::unique_ptr<types::AudioSetConfiguration> LeAudioDeviceGroup::FindFirstSuppo
+     }
+   }
+ 
++  if (GetGroupSinkStrategy() ==
++      types::LeAudioConfigurationStrategy::STEREO_TWO_CISES_PER_DEVICE) {
++    log::debug("No two-CIS configuration matched; trying one-CIS fallback");
++    for (const auto& conf : *confs) {
++      log::assert_that(conf != nullptr, "confs should not be null");
++      if (IsAudioSetConfigurationSupported(requirements, conf, use_preference, true)) {
++        log::debug("found one-CIS fallback: {}", conf->name);
++        return std::make_unique<types::AudioSetConfiguration>(*conf);
++      }
++    }
++  }
++
+   return nullptr;
+ }
+ 
+diff --git a/system/bta/le_audio/device_groups.h b/system/bta/le_audio/device_groups.h
+index c0a66e9..c5b1f64 100644
+--- a/system/bta/le_audio/device_groups.h
++++ b/system/bta/le_audio/device_groups.h
+@@ -483,7 +483,8 @@ private:
+   bool IsAudioSetConfigurationSupported(
+           const CodecManager::UnicastConfigurationRequirements& requirements,
+           const types::AudioSetConfiguration* audio_set_configuratio,
+-          bool use_preferred = false) const;
++          bool use_preferred = false,
++          bool allow_stereo_one_cis_fallback = false) const;
+   uint32_t GetTransportLatencyUs(uint8_t direction) const;
+   bool IsCisPartOfCurrentStream(uint16_t cis_conn_hdl) const;
+ 
 -- 
 2.43.0
 
