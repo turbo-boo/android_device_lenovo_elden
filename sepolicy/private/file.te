@@ -2,3 +2,4 @@ type sysfs_battery_maintenance, fs_type, sysfs_type;
 # Stylus battery reported by the touch controller (nvt-pen-battery).
 type sysfs_pen_battery, fs_type, sysfs_type;
 type lenovocust_file, file_type;
+type proc_pen_eraser, proc_type, fs_type;
