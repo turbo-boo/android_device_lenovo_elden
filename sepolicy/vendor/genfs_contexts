@@ -22,3 +22,7 @@ genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a90000.spi/spi_
 # AW8697 calibration persistence nodes used by the vibrator HAL.
 genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-2/2-005a/leds/vibrator_l/f0_save u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-2/2-005b/leds/vibrator_r/f0_save u:object_r:sysfs_vibrator:s0
+
+# fs_mgr reads the queue depth of the UFS LUN backing /data when it sets up the
+# loop device for the zram writeback file.
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/mq u:object_r:vendor_sysfs_block_mq:s0

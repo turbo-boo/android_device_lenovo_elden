@@ -1,0 +1,2 @@
+allow init vendor_sysfs_block_mq:dir r_dir_perms;
+allow init vendor_sysfs_block_mq:file r_file_perms;
