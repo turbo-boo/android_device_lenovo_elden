@@ -7,11 +7,14 @@
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
+#include <android-base/properties.h>
 
 namespace {
 
 constexpr char kGloveModeNode[] = "/proc/report_threshold";
 constexpr char kHighTouchPollingRateNode[] = "/proc/HighReportRate";
+constexpr char kPenHighTouchPollingConstraintProperty[] =
+        "sys.lenovo.pen_high_touch_polling_constraint";
 
 ndk::ScopedAStatus readNode(const char* path, bool* enabled) {
     std::string value;
@@ -56,6 +59,9 @@ ndk::ScopedAStatus HighTouchPollingRate::getEnabled(bool* enabled) {
 }
 
 ndk::ScopedAStatus HighTouchPollingRate::setEnabled(bool enabled) {
+    if (android::base::GetBoolProperty(kPenHighTouchPollingConstraintProperty, false)) {
+        enabled = false;
+    }
     return writeNode(kHighTouchPollingRateNode, enabled);
 }
 

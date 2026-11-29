@@ -1,5 +1,6 @@
 allow system_app proc_pen:file rw_file_perms;
 allow system_app proc_pen_eraser:file rw_file_perms;
+set_prop(system_app, lenovo_pen_high_touch_polling_prop)
 # Bypass charging QS tile (LenovoParts)
 allow system_app sysfs_battery_maintenance:file rw_file_perms;
 # Memory stats reported through Settings / battery stats

@@ -39,9 +39,10 @@ public final class PenEraserControl {
     private PenEraserControl() {
     }
 
-    public static void apply(Context context) {
+    public static void apply(Context context, int userId) {
         ContentResolver resolver = context.getContentResolver();
-        boolean hold = Settings.Secure.getInt(resolver, PenButtonActions.KEY_ERASER_HOLD, 0) != 0;
+        boolean hold = Settings.Secure.getIntForUser(
+                resolver, PenButtonActions.KEY_ERASER_HOLD, 0, userId) != 0;
 
         int toggleMask = 0;
         for (int i = 0; i < GESTURE_KEYS.length; i++) {
@@ -49,7 +50,7 @@ public final class PenEraserControl {
                     || (hold && PenButtonActions.KEY_PRESS_TAP.equals(GESTURE_KEYS[i]))) {
                 continue;
             }
-            String action = Settings.Secure.getString(resolver, GESTURE_KEYS[i]);
+            String action = Settings.Secure.getStringForUser(resolver, GESTURE_KEYS[i], userId);
             if (PenButtonActions.ACTION_ERASER_TOGGLE.equals(action)) {
                 toggleMask |= 1 << i;
             }

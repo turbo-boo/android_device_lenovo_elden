@@ -6,4 +6,5 @@
     proc_pen
     vendor_battery_debug_prop
     vendor_persist_vibrator_prop
+    lenovo_pen_high_touch_polling_prop
   ))

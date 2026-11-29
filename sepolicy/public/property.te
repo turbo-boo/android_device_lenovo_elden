@@ -4,3 +4,6 @@ system_public_prop(vendor_persist_vibrator_prop)
 
 # Lenovo's battery HAL reads this system-owned diagnostic switch.
 system_public_prop(vendor_battery_debug_prop)
+
+# The touch HAL enforces LenovoParts' temporary pen polling constraint.
+system_public_prop(lenovo_pen_high_touch_polling_prop)

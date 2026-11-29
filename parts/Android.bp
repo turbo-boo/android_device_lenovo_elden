@@ -18,5 +18,6 @@ android_app {
         "androidx.core_core",
         "SettingsLib",
         "org.lineageos.platform.internal",
+        "vendor.lineage.touch-V1-java",
     ],
 }

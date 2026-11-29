@@ -16,3 +16,6 @@ persist.vendor.vibrate.pkg                          u:object_r:vendor_persist_vi
 
 # Battery diagnostics consumed by the stock Lenovo HAL.
 persist.debug.zui_battery_debug                     u:object_r:vendor_battery_debug_prop:s0
+
+# Temporary touch constraint set by LenovoParts and read by the touch HAL.
+sys.lenovo.pen_high_touch_polling_constraint u:object_r:lenovo_pen_high_touch_polling_prop:s0 exact bool

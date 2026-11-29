@@ -6,8 +6,8 @@
 
 package com.lenovo.settings.peripheral;
 
+import android.app.ActivityManager;
 import android.content.ContentResolver;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -45,18 +45,18 @@ public class StylusSettingsFragment extends SettingsBasePreferenceFragment imple
                 ListPreference.SimpleSummaryProvider.getInstance());
 
         // The pen key handler runs in system_server, so these live in Settings.Secure.
-        Context context = getContext();
-        ContentResolver resolver = context.getContentResolver();
+        ContentResolver resolver = getContext().getContentResolver();
+        int userId = ActivityManager.getCurrentUser();
         for (String key : new String[] {PenButtonActions.KEY_SINGLE, PenButtonActions.KEY_DOUBLE,
                 PenButtonActions.KEY_LONG, PenButtonActions.KEY_PRESS_TAP}) {
             ListPreference actionPreference = findPreference(key);
-            String action = Settings.Secure.getString(resolver, key);
+            String action = Settings.Secure.getStringForUser(resolver, key, userId);
             actionPreference.setValue(action != null ? action : PenButtonActions.ACTION_NONE);
             actionPreference.setSummaryProvider(
                     ListPreference.SimpleSummaryProvider.getInstance());
             actionPreference.setOnPreferenceChangeListener((preference, newValue) -> {
-                Settings.Secure.putString(resolver, key, (String) newValue);
-                PenEraserControl.apply(context);
+                Settings.Secure.putStringForUser(
+                        resolver, key, (String) newValue, ActivityManager.getCurrentUser());
                 return true;
             });
         }
@@ -64,14 +64,15 @@ public class StylusSettingsFragment extends SettingsBasePreferenceFragment imple
         // Hold-to-erase takes over the hold-and-tap gesture.
         SwitchPreferenceCompat holdPreference = findPreference(PenButtonActions.KEY_ERASER_HOLD);
         ListPreference pressTapPreference = findPreference(PenButtonActions.KEY_PRESS_TAP);
-        boolean hold = Settings.Secure.getInt(resolver, PenButtonActions.KEY_ERASER_HOLD, 0) != 0;
+        boolean hold = Settings.Secure.getIntForUser(
+                resolver, PenButtonActions.KEY_ERASER_HOLD, 0, userId) != 0;
         holdPreference.setChecked(hold);
         pressTapPreference.setEnabled(!hold);
         holdPreference.setOnPreferenceChangeListener((preference, newValue) -> {
             boolean enabled = (Boolean) newValue;
-            Settings.Secure.putInt(resolver, PenButtonActions.KEY_ERASER_HOLD, enabled ? 1 : 0);
+            Settings.Secure.putIntForUser(resolver, PenButtonActions.KEY_ERASER_HOLD,
+                    enabled ? 1 : 0, ActivityManager.getCurrentUser());
             pressTapPreference.setEnabled(!enabled);
-            PenEraserControl.apply(context);
             return true;
         });
     }
@@ -80,6 +81,9 @@ public class StylusSettingsFragment extends SettingsBasePreferenceFragment imple
     public void onResume() {
         super.onResume();
         mStylusPreference.registerOnSharedPreferenceChangeListener(this);
+        ListPreference refreshRatePreference = findPreference(STYLUS_REFRESH_RATE_KEY);
+        refreshRatePreference.setValue(
+                mStylusPreference.getString(STYLUS_REFRESH_RATE_KEY, "120"));
     }
 
     @Override
