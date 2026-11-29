@@ -1,0 +1,4 @@
+# thermal-engine opens trip_point_*_hyst O_RDWR when it updates thresholds.
+# Those nodes are 0444 without a store handler on the OF thermal zones, so the
+# open fails with EACCES regardless of CAP_DAC_OVERRIDE.
+dontaudit vendor_thermal-engine self:capability dac_override;
