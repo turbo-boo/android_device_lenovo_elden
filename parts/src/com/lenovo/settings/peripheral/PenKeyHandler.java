@@ -6,6 +6,7 @@
 
 package com.lenovo.settings.peripheral;
 
+import android.app.ActivityManager;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.hardware.input.InputManager;
@@ -36,10 +37,12 @@ public class PenKeyHandler implements DeviceKeyHandler {
 
     private final Context mContext;
     private final Handler mHandler;
+    private final ScreenshotHelper mScreenshotHelper;
 
     public PenKeyHandler(Context context) {
         mContext = context;
         mHandler = BackgroundThread.getHandler();
+        mScreenshotHelper = new ScreenshotHelper(context);
     }
 
     @Override
@@ -50,7 +53,13 @@ public class PenKeyHandler implements DeviceKeyHandler {
         }
 
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-            mHandler.post(() -> runAction(keyCode));
+            mHandler.post(() -> {
+                try {
+                    runAction(keyCode);
+                } catch (RuntimeException e) {
+                    Log.e(TAG, "Failed to handle pen key action", e);
+                }
+            });
         }
         return null;
     }
@@ -62,10 +71,13 @@ public class PenKeyHandler implements DeviceKeyHandler {
 
     private void runAction(int keyCode) {
         ContentResolver resolver = mContext.getContentResolver();
+        int userId = ActivityManager.getCurrentUser();
         String setting = PenButtonActions.settingForKeyCode(keyCode);
-        String action = setting == null ? null : Settings.Secure.getString(resolver, setting);
+        String action = setting == null ? null
+                : Settings.Secure.getStringForUser(resolver, setting, userId);
         if (action == null || (PenButtonActions.KEY_PRESS_TAP.equals(setting)
-                && Settings.Secure.getInt(resolver, PenButtonActions.KEY_ERASER_HOLD, 0) != 0)) {
+                && Settings.Secure.getIntForUser(resolver, PenButtonActions.KEY_ERASER_HOLD, 0,
+                        userId) != 0)) {
             // Hold-to-erase gives the hold-and-tap gesture to the touch driver.
             action = PenButtonActions.ACTION_NONE;
         }
@@ -73,7 +85,7 @@ public class PenKeyHandler implements DeviceKeyHandler {
 
         switch (action) {
             case PenButtonActions.ACTION_SCREENSHOT:
-                new ScreenshotHelper(mContext).takeScreenshot(
+                mScreenshotHelper.takeScreenshot(
                         WindowManager.ScreenshotSource.SCREENSHOT_KEY_OTHER, mHandler, null);
                 break;
             case PenButtonActions.ACTION_PLAY_PAUSE:
