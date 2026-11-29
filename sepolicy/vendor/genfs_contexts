@@ -23,6 +23,13 @@ genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a90000.spi/spi_
 genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-2/2-005a/leds/vibrator_l/f0_save u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-2/2-005b/leds/vibrator_r/f0_save u:object_r:sysfs_vibrator:s0
 
+# The 6.12 DT places the PCIe root complex at /devices/platform/1c00000.pcie
+# instead of under soc/, so mirror the sun wakeup and net labels for that path.
+genfscon sysfs /devices/platform/1c00000.pcie/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1c00000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi_110e_00.01.00/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1c00000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi_1107_00.01.00/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/1c00000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0/net u:object_r:sysfs_net:s0
+
 # fs_mgr reads the queue depth of the UFS LUN backing /data when it sets up the
 # loop device for the zram writeback file.
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/mq u:object_r:vendor_sysfs_block_mq:s0
