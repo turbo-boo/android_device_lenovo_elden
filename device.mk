@@ -62,7 +62,9 @@ PRODUCT_PACKAGES += \
     audioadsprpcd \
     audio.r_submix.default \
     audio.usb.default \
-    libsoundtriggerhal.qti
+    libaudiohalvendorextn \
+    libsoundtriggerhal.qti \
+    qtiaudiohalvendorextn
 
 PRODUCT_PACKAGES += \
     android.hardware.audio.common-V3-ndk \

@@ -1,2 +1,5 @@
+# Audio (forward vendor parameters to the QTI AIDL HAL, as stock does)
+ro.audio.ihaladaptervendorextension_enabled=true
+
 # DPM
 persist.vendor.dpm.vndr.feature=11
