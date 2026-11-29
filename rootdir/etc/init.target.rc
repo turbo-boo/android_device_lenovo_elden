@@ -121,9 +121,9 @@ on post-fs-data
     # Audio add for smartpa calibration
     mkdir /mnt/vendor/persist/factory
     mkdir /mnt/vendor/persist/factory/audio
-    chmod 0777 mnt/vendor/persist/factory/audio
-    chmod 0664 mnt/vendor/persist/factory/audio/aw_cali.bin
-    chown system system mnt/vendor/persist/factory/audio/aw_cali.bin
+    chmod 0777 /mnt/vendor/persist/factory/audio
+    chmod 0664 /mnt/vendor/persist/factory/audio/aw_cali.bin
+    chown system system /mnt/vendor/persist/factory/audio/aw_cali.bin
     chmod 0777 /dev/aw882xx_smartpa
 
 on early-boot
