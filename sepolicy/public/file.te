@@ -1,0 +1,3 @@
+# /proc/support_pen: written by LenovoParts (system_app) and by the
+# vendor touchscreen HAL, so the type must be visible to vendor policy.
+type proc_pen, proc_type, fs_type;

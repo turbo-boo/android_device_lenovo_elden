@@ -155,3 +155,4 @@ allow hal_lenovotouchscreen_default proc_edge_zone:file rw_file_perms;
 allow hal_lenovotouchscreen_default proc_high_report_rate:file rw_file_perms;
 allow hal_lenovotouchscreen_default proc_report_threshold:file rw_file_perms;
 allow hal_lenovotouchscreen_default proc_game_edge:file rw_file_perms;
+allow hal_lenovotouchscreen_default proc_pen:file rw_file_perms;

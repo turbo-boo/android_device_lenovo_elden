@@ -1,8 +1,9 @@
-;; Lenovo property types introduced after the 33.0 policy API.
+;; Lenovo types introduced after the 33.0 policy API.
 (type new_objects)
 (typeattribute new_objects)
 (typeattributeset new_objects
   ( new_objects
+    proc_pen
     vendor_battery_debug_prop
     vendor_persist_vibrator_prop
   ))
