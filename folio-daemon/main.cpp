@@ -38,7 +38,6 @@ int main(void) {
     time_t lastWarn = 0;
     int attemptCount = 0;
     int pollEvents = 0;
-    ssize_t eventCount;
 
     ALOGI("Started");
 
@@ -129,14 +128,15 @@ int main(void) {
 
     // Polling loop
     while (ALooper_pollOnce(-1, NULL, &pollEvents, NULL) > ALOOPER_POLL_TIMEOUT) {
-        // A dead sensor service leaves the queue fd hung up; exit so init restarts us.
+        // A dead sensor service leaves the queue fd hung up; exit so init restarts us. Check this
+        // before reading: ASensorEventQueue_getEvents() cannot report a failed read safely.
         if (pollEvents & (ALOOPER_EVENT_HANGUP | ALOOPER_EVENT_ERROR | ALOOPER_EVENT_INVALID)) {
             ALOGE("Sensor event queue disconnected; exiting");
             goto out;
         }
 
         ASensorEvent sensorEvent;
-        while ((eventCount = ASensorEventQueue_getEvents(eventQueue, &sensorEvent, 1)) > 0) {
+        while (ASensorEventQueue_getEvents(eventQueue, &sensorEvent, 1) > 0) {
             // 0 means closed; 1 means open
             int isClosed = sensorEvent.data[0] > 0.0f ? 0 : 1;
             struct input_event event;
@@ -160,10 +160,6 @@ int main(void) {
             }
 
             ALOGI("Sent lid %s event", isClosed ? "closed" : "open");
-        }
-        if (eventCount < 0) {
-            ALOGE("Reading sensor events failed: %s", strerror(-eventCount));
-            goto out;
         }
     }
 
