@@ -93,8 +93,8 @@
     <item name="wifi.on">0.28</item>
     <item name="wifi.active">166.62</item>
     <item name="wifi.scan">51.49</item>
-    <item name="dsp.audio">46.77</item>
-    <item name="dsp.video">101.99</item>
+    <item name="audio">46.77</item>
+    <item name="video">101.99</item>
     <item name="camera.flashlight">330</item>
     <item name="camera.avg">850.18</item>
     <item name="gps.on">13.58</item>
@@ -114,7 +114,9 @@
     <item name="wifi.controller.idle">1</item>
     <item name="wifi.controller.rx">176</item>
     <item name="wifi.controller.tx">200</item>
-    <array name="wifi.controller.tx_levels">1 </array>
+    <array name="wifi.controller.tx_levels">
+        <value>1</value>
+    </array>
     <item name="wifi.controller.voltage">3700</item>
     <array name="wifi.batchedscan">
         <value>.0001</value>
