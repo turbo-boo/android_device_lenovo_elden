@@ -1,0 +1,3 @@
+# fsck.exfat lists the SD card's sysfs block directory. AOSP already
+# dontaudits fsck_untrusted sysfs file access for the same probing.
+dontaudit fsck_untrusted sysfs:dir r_dir_perms;
