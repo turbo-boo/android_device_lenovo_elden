@@ -38,6 +38,10 @@ public class PenUtilsService extends Service {
 
     private static final String STYLUS_KEY = "stylus_switch_key";
     private static final String STYLUS_REFRESH_RATE_KEY = "stylus_refresh_rate_key";
+    // Set once a Lenovo pen has connected over Bluetooth. Like stock (which keys this on
+    // persist.sys.lenovo.pen.sn), the touch controller then stays in pen mode so the pen
+    // keeps working while Bluetooth is off or the pen has dropped its BLE link.
+    private static final String PEN_SEEN_KEY = "stylus_pen_seen";
     private static final String PEN_MODE_NODE = "/proc/support_pen";
     private static final String PEN_REFRESH_RATE_DEFAULT = "120";
     private static final String PEN_REFRESH_RATE_OFF = "off";
@@ -144,7 +148,11 @@ public class PenUtilsService extends Service {
         }
 
         mIsPenConnected = penConnected;
-        boolean penModeEnabled = mIsPenModeForced || mIsPenConnected;
+        if (penConnected && !mSharedPrefs.getBoolean(PEN_SEEN_KEY, false)) {
+            mSharedPrefs.edit().putBoolean(PEN_SEEN_KEY, true).apply();
+        }
+        boolean penModeEnabled = mIsPenModeForced || mIsPenConnected
+                || mSharedPrefs.getBoolean(PEN_SEEN_KEY, false);
         if (mIsPenModeEnabled != penModeEnabled) {
             mIsPenModeEnabled = penModeEnabled;
             updatePenMode();
