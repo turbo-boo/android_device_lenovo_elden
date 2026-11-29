@@ -261,6 +261,9 @@ PRODUCT_PACKAGES += \
     qspa_vendor.rc \
     vendor.qti.qspa-service
 
+# Release config (outside release/ so other products don't pick up the overrides)
+PRODUCT_RELEASE_CONFIG_MAPS += $(LOCAL_PATH)/configs/release/release_config_map.textproto
+
 # Rootdir
 PRODUCT_PACKAGES += \
     fstab.qcom \
