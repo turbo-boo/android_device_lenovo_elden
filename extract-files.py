@@ -61,6 +61,20 @@ blob_fixups: blob_fixups_user_type = {
             '\n'
         ),
     (
+        # The tablet has no FM radio, but the stock HAL configuration exposes
+        # an attached FM tuner input. Apps that list input devices (Google
+        # Recorder) offer it as an external microphone, pick it by default
+        # and record silence because the FM capture path never starts.
+        'vendor/etc/audio/audio_module_config_primary.xml',
+    ): blob_fixup()
+        .regex_replace(
+            r'        <devicePort tagName="fm_tuner_mic" [^\n]*\n'
+            r'[^\n]*\n'
+            r'        </devicePort>\n',
+            ''
+        )
+        .regex_replace(r',fm_tuner_mic\b', ''),
+    (
         # Lightning App Launch expects the QTI framework (BoostFramework) to
         # report launches with a package name. AOSP has no such framework, so
         # with it on the perf HAL drops the power HAL's nameless launch hint
