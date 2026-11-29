@@ -255,7 +255,6 @@ spcom.ko
 spss_utils.ko
 ipclite.ko
 synx-driver.ko
-ipclite_test.ko
 goodix_ts.ko
 atmel_mxt_ts.ko
 st_fts.ko
