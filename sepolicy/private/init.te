@@ -1,2 +1,7 @@
 allow init lenovocust_file:dir create_dir_perms;
 allow init lenovocust_file:dir mounton;
+
+# init.rc enables error_report_end in the bootreceiver tracing instance. On
+# 6.12 that write is also audited as a dir write on the event directory, while
+# the enable file itself is written (it reads back 1).
+dontaudit init debugfs_bootreceiver_tracing:dir write;
