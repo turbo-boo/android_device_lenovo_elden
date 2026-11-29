@@ -93,6 +93,8 @@ public class PenUtilsService extends Service {
                 LineageSettings.System.getUriFor(
                         LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE), false,
                 mHighTouchPollingRateObserver);
+        // The touch driver starts with eraser modes off after every boot.
+        PenEraserControl.apply(this);
     }
 
     @Override

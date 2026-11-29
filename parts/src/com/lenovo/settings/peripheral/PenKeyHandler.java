@@ -6,6 +6,7 @@
 
 package com.lenovo.settings.peripheral;
 
+import android.content.ContentResolver;
 import android.content.Context;
 import android.hardware.input.InputManager;
 import android.media.AudioManager;
@@ -60,10 +61,12 @@ public class PenKeyHandler implements DeviceKeyHandler {
     }
 
     private void runAction(int keyCode) {
+        ContentResolver resolver = mContext.getContentResolver();
         String setting = PenButtonActions.settingForKeyCode(keyCode);
-        String action = setting == null ? null
-                : Settings.Secure.getString(mContext.getContentResolver(), setting);
-        if (action == null) {
+        String action = setting == null ? null : Settings.Secure.getString(resolver, setting);
+        if (action == null || (PenButtonActions.KEY_PRESS_TAP.equals(setting)
+                && Settings.Secure.getInt(resolver, PenButtonActions.KEY_ERASER_HOLD, 0) != 0)) {
+            // Hold-to-erase gives the hold-and-tap gesture to the touch driver.
             action = PenButtonActions.ACTION_NONE;
         }
         Log.i(TAG, "Pen button " + KeyEvent.keyCodeToString(keyCode) + " -> " + action);
@@ -89,6 +92,7 @@ public class PenKeyHandler implements DeviceKeyHandler {
                 injectKey(KeyEvent.KEYCODE_PAGE_UP);
                 break;
             default:
+                // ACTION_ERASER_TOGGLE is handled by the touch driver.
                 break;
         }
     }

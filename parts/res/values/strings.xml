@@ -29,6 +29,9 @@
     <string name="pen_button_action_previous_track">Previous track</string>
     <string name="pen_button_action_page_down">Next page</string>
     <string name="pen_button_action_page_up">Previous page</string>
+    <string name="pen_button_action_eraser_toggle">Switch between pen and eraser</string>
+    <string name="pen_eraser_hold_title">Erase while holding the button</string>
+    <string name="pen_eraser_hold_summary">Strokes started while holding the button erase. The first moment of each stroke is still drawn. Replaces the hold and tap action.</string>
 
     <!-- Charging control -->
     <string name="bypass_qs_tile">Bypass charging</string>

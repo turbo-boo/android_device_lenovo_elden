@@ -26,6 +26,12 @@
         android:key="pen_button_category"
         android:title="@string/pen_button_title">
 
+        <SwitchPreferenceCompat
+            android:key="lenovo_pen_eraser_hold"
+            android:persistent="false"
+            android:title="@string/pen_eraser_hold_title"
+            android:summary="@string/pen_eraser_hold_summary"/>
+
         <ListPreference
             android:key="lenovo_pen_button_single_action"
             android:persistent="false"

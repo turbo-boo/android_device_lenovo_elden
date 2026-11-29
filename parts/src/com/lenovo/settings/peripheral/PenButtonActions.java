@@ -26,6 +26,9 @@ public final class PenButtonActions {
     public static final String KEY_DOUBLE = "lenovo_pen_button_double_action";
     public static final String KEY_LONG = "lenovo_pen_button_long_action";
     public static final String KEY_PRESS_TAP = "lenovo_pen_button_press_tap_action";
+    // Whether a stroke started while holding the button erases. Handled by the touch driver,
+    // which then owns the hold-and-tap gesture.
+    public static final String KEY_ERASER_HOLD = "lenovo_pen_eraser_hold";
 
     public static final String ACTION_NONE = "none";
     public static final String ACTION_SCREENSHOT = "screenshot";
@@ -34,6 +37,8 @@ public final class PenButtonActions {
     public static final String ACTION_PREVIOUS_TRACK = "previous_track";
     public static final String ACTION_PAGE_DOWN = "page_down";
     public static final String ACTION_PAGE_UP = "page_up";
+    // Switches the pen between drawing and erasing. Handled by the touch driver.
+    public static final String ACTION_ERASER_TOGGLE = "eraser_toggle";
 
     private PenButtonActions() {
     }

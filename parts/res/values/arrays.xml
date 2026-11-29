@@ -18,6 +18,7 @@
 
     <string-array name="pen_button_action_entries">
         <item>@string/pen_button_action_none</item>
+        <item>@string/pen_button_action_eraser_toggle</item>
         <item>@string/pen_button_action_screenshot</item>
         <item>@string/pen_button_action_play_pause</item>
         <item>@string/pen_button_action_next_track</item>
@@ -29,6 +30,7 @@
     <!-- Values match PenButtonActions.ACTION_* -->
     <string-array name="pen_button_action_values" translatable="false">
         <item>none</item>
+        <item>eraser_toggle</item>
         <item>screenshot</item>
         <item>play_pause</item>
         <item>next_track</item>
