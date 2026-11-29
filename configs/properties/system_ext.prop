@@ -1,5 +1,8 @@
 # Audio (forward vendor parameters to the QTI AIDL HAL, as stock does)
 ro.audio.ihaladaptervendorextension_enabled=true
 
+# Bluetooth LE Audio (the QTI Bluetooth audio HAL only provides the hardware offload session)
+ro.bluetooth.leaudio_offload.supported=true
+
 # DPM
 persist.vendor.dpm.vndr.feature=11

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: The LineageOS Project
+  SPDX-License-Identifier: Apache-2.0
+
+  LE Audio hardware offload capabilities for the ADSP LC3 path.
+
+  This is the set Qualcomm's Bluetooth audio session library hardcodes and the
+  AOSP library carried before it moved to this file: LC3 16_1, 16_2, 24_2, 32_2
+  and 48_4 for two earbuds with one channel each, one device with two channels,
+  and mono. Each one is offered encode only, decode only, and encode together
+  with a mono decode of the same configuration.
+-->
+<leAudioOffloadSetting>
+  <scenarioList>
+    <scenario encode="DualDevStereo_48k_4" decode="invalid"/>
+    <scenario encode="invalid" decode="DualDevStereo_48k_4"/>
+    <scenario encode="DualDevStereo_48k_4" decode="Mono_48k_4"/>
+    <scenario encode="DualDevStereo_32k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="DualDevStereo_32k_2"/>
+    <scenario encode="DualDevStereo_32k_2" decode="Mono_32k_2"/>
+    <scenario encode="DualDevStereo_24k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="DualDevStereo_24k_2"/>
+    <scenario encode="DualDevStereo_24k_2" decode="Mono_24k_2"/>
+    <scenario encode="DualDevStereo_16k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="DualDevStereo_16k_2"/>
+    <scenario encode="DualDevStereo_16k_2" decode="Mono_16k_2"/>
+    <scenario encode="DualDevStereo_16k_1" decode="invalid"/>
+    <scenario encode="invalid" decode="DualDevStereo_16k_1"/>
+    <scenario encode="DualDevStereo_16k_1" decode="Mono_16k_1"/>
+    <scenario encode="OneDevStereo_48k_4" decode="invalid"/>
+    <scenario encode="invalid" decode="OneDevStereo_48k_4"/>
+    <scenario encode="OneDevStereo_48k_4" decode="Mono_48k_4"/>
+    <scenario encode="OneDevStereo_32k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="OneDevStereo_32k_2"/>
+    <scenario encode="OneDevStereo_32k_2" decode="Mono_32k_2"/>
+    <scenario encode="OneDevStereo_24k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="OneDevStereo_24k_2"/>
+    <scenario encode="OneDevStereo_24k_2" decode="Mono_24k_2"/>
+    <scenario encode="OneDevStereo_16k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="OneDevStereo_16k_2"/>
+    <scenario encode="OneDevStereo_16k_2" decode="Mono_16k_2"/>
+    <scenario encode="OneDevStereo_16k_1" decode="invalid"/>
+    <scenario encode="invalid" decode="OneDevStereo_16k_1"/>
+    <scenario encode="OneDevStereo_16k_1" decode="Mono_16k_1"/>
+    <scenario encode="Mono_48k_4" decode="invalid"/>
+    <scenario encode="invalid" decode="Mono_48k_4"/>
+    <scenario encode="Mono_48k_4" decode="Mono_48k_4"/>
+    <scenario encode="Mono_32k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="Mono_32k_2"/>
+    <scenario encode="Mono_32k_2" decode="Mono_32k_2"/>
+    <scenario encode="Mono_24k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="Mono_24k_2"/>
+    <scenario encode="Mono_24k_2" decode="Mono_24k_2"/>
+    <scenario encode="Mono_16k_2" decode="invalid"/>
+    <scenario encode="invalid" decode="Mono_16k_2"/>
+    <scenario encode="Mono_16k_2" decode="Mono_16k_2"/>
+    <scenario encode="Mono_16k_1" decode="invalid"/>
+    <scenario encode="invalid" decode="Mono_16k_1"/>
+    <scenario encode="Mono_16k_1" decode="Mono_16k_1"/>
+  </scenarioList>
+  <configurationList>
+    <configuration name="DualDevStereo_48k_4" codecConfiguration="LC3_48k_4" strategyConfiguration="STEREO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="DualDevStereo_32k_2" codecConfiguration="LC3_32k_2" strategyConfiguration="STEREO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="DualDevStereo_24k_2" codecConfiguration="LC3_24k_2" strategyConfiguration="STEREO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="DualDevStereo_16k_2" codecConfiguration="LC3_16k_2" strategyConfiguration="STEREO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="DualDevStereo_16k_1" codecConfiguration="LC3_16k_1" strategyConfiguration="STEREO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="OneDevStereo_48k_4" codecConfiguration="LC3_48k_4" strategyConfiguration="STEREO_TWO_CISES_PER_DEVICE"/>
+    <configuration name="OneDevStereo_32k_2" codecConfiguration="LC3_32k_2" strategyConfiguration="STEREO_TWO_CISES_PER_DEVICE"/>
+    <configuration name="OneDevStereo_24k_2" codecConfiguration="LC3_24k_2" strategyConfiguration="STEREO_TWO_CISES_PER_DEVICE"/>
+    <configuration name="OneDevStereo_16k_2" codecConfiguration="LC3_16k_2" strategyConfiguration="STEREO_TWO_CISES_PER_DEVICE"/>
+    <configuration name="OneDevStereo_16k_1" codecConfiguration="LC3_16k_1" strategyConfiguration="STEREO_TWO_CISES_PER_DEVICE"/>
+    <configuration name="Mono_48k_4" codecConfiguration="LC3_48k_4" strategyConfiguration="MONO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="Mono_32k_2" codecConfiguration="LC3_32k_2" strategyConfiguration="MONO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="Mono_24k_2" codecConfiguration="LC3_24k_2" strategyConfiguration="MONO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="Mono_16k_2" codecConfiguration="LC3_16k_2" strategyConfiguration="MONO_ONE_CIS_PER_DEVICE"/>
+    <configuration name="Mono_16k_1" codecConfiguration="LC3_16k_1" strategyConfiguration="MONO_ONE_CIS_PER_DEVICE"/>
+  </configurationList>
+  <codecConfigurationList>
+    <codecConfiguration name="LC3_48k_4" codec="LC3" samplingFrequency="48000" frameDurationUs="10000" octetsPerCodecFrame="120"/>
+    <codecConfiguration name="LC3_32k_2" codec="LC3" samplingFrequency="32000" frameDurationUs="10000" octetsPerCodecFrame="80"/>
+    <codecConfiguration name="LC3_24k_2" codec="LC3" samplingFrequency="24000" frameDurationUs="10000" octetsPerCodecFrame="60"/>
+    <codecConfiguration name="LC3_16k_2" codec="LC3" samplingFrequency="16000" frameDurationUs="10000" octetsPerCodecFrame="40"/>
+    <codecConfiguration name="LC3_16k_1" codec="LC3" samplingFrequency="16000" frameDurationUs="7500" octetsPerCodecFrame="30"/>
+  </codecConfigurationList>
+  <strategyConfigurationList>
+    <strategyConfiguration name="STEREO_ONE_CIS_PER_DEVICE" audioLocation="STEREO" connectedDevice="2" channelCount="1"/>
+    <strategyConfiguration name="STEREO_TWO_CISES_PER_DEVICE" audioLocation="STEREO" connectedDevice="1" channelCount="2"/>
+    <strategyConfiguration name="MONO_ONE_CIS_PER_DEVICE" audioLocation="MONO" connectedDevice="1" channelCount="1"/>
+  </strategyConfigurationList>
+</leAudioOffloadSetting>
