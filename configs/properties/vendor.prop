@@ -114,9 +114,6 @@ ro.frp.pst=/dev/block/bootdevice/by-name/frp
 # FUSE
 persist.sys.fuse.passthrough.enable=true
 
-# GNSS
-persist.backup.ntpServer=0.pool.ntp.org
-
 # Graphics
 debug.egl.hw=0
 debug.graphics.game_default_frame_rate.disabled=1
