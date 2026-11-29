@@ -1,0 +1,3 @@
+# krfcommd binds the kernel RFCOMM socket at module load. Android's Bluetooth
+# stack implements RFCOMM in userspace, so the kernel listener is unused.
+dontaudit kernel self:capability net_bind_service;
