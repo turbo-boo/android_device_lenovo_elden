@@ -1,0 +1,3 @@
+# The stock perf HAL's lmCoreThread requests CAP_NET_ADMIN at start; the stock
+# policy does not grant it either.
+dontaudit vendor_hal_perf_default self:capability net_admin;
