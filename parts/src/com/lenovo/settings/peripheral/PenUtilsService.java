@@ -29,7 +29,6 @@ import java.io.IOException;
 
 import androidx.preference.PreferenceManager;
 
-import lineageos.hardware.LineageHardwareManager;
 import lineageos.providers.LineageSettings;
 
 public class PenUtilsService extends Service {
@@ -45,6 +44,7 @@ public class PenUtilsService extends Service {
     private static final String PEN_OVERRIDE_ACTIVE_KEY = "stylus_refresh_override_active";
     private static final String SAVED_PEAK_RATE_PRESENT_KEY = "stylus_saved_peak_rate_present";
     private static final String SAVED_PEAK_RATE_KEY = "stylus_saved_peak_rate";
+    private static final String SAVED_HIGH_TOUCH_POLLING_KEY = "stylus_saved_high_touch_polling";
     private static final int REFRESH_RATE_RETRY_DELAY_MS = 1000;
     private static final int REFRESH_RATE_MAX_RETRIES = 5;
 
@@ -55,7 +55,6 @@ public class PenUtilsService extends Service {
     private static InputManager mInputManager;
     private static SharedPreferences mSharedPrefs;
 
-    private LineageHardwareManager mHardwareManager;
     private boolean mPenConstraintsActive;
     private Handler mHandler;
     private WindowManager mWindowManager;
@@ -66,8 +65,10 @@ public class PenUtilsService extends Service {
             new Handler()) {
         @Override
         public void onChange(boolean selfChange) {
-            if (mPenConstraintsActive) {
-                setHighTouchPollingRate(false);
+            if (mPenConstraintsActive && isHighTouchPollingRateSettingEnabled()) {
+                // Keep the request for when the pen goes away, but hold the setting off.
+                mSharedPrefs.edit().putBoolean(SAVED_HIGH_TOUCH_POLLING_KEY, true).apply();
+                setHighTouchPollingRateSetting(false);
             }
         }
     };
@@ -81,7 +82,6 @@ public class PenUtilsService extends Service {
         mSharedPrefs = PreferenceManager.getDefaultSharedPreferences(this);
         mSharedPrefs.registerOnSharedPreferenceChangeListener(mSharedPrefsListener);
         mIsPenModeForced = mSharedPrefs.getBoolean(STYLUS_KEY, false);
-        mHardwareManager = LineageHardwareManager.getInstance(this);
         mHandler = new Handler(getMainLooper());
         mWindowManager = getSystemService(WindowManager.class);
         migrateLegacyRefreshRateOverride();
@@ -174,12 +174,16 @@ public class PenUtilsService extends Service {
         }
     }
 
-    private void setHighTouchPollingRate(boolean enabled) {
-        if (mHardwareManager.isSupported(
-                LineageHardwareManager.FEATURE_HIGH_TOUCH_POLLING_RATE)) {
-            mHardwareManager.set(
-                    LineageHardwareManager.FEATURE_HIGH_TOUCH_POLLING_RATE, enabled);
-        }
+    private boolean isHighTouchPollingRateSettingEnabled() {
+        return LineageSettings.System.getInt(getContentResolver(),
+                LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE, 0) != 0;
+    }
+
+    // InputMethodManagerService applies this setting to the touch HAL, so the pen constraint
+    // goes through the setting instead of competing with it for the HAL.
+    private void setHighTouchPollingRateSetting(boolean enabled) {
+        LineageSettings.System.putInt(getContentResolver(),
+                LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE, enabled ? 1 : 0);
     }
 
     private void applyPenConstraints() {
@@ -191,7 +195,11 @@ public class PenUtilsService extends Service {
 
         mPenConstraintsActive = true;
         applyRefreshRateLimit(refreshRateLimit);
-        setHighTouchPollingRate(false);
+        if (!mSharedPrefs.contains(SAVED_HIGH_TOUCH_POLLING_KEY)) {
+            mSharedPrefs.edit().putBoolean(SAVED_HIGH_TOUCH_POLLING_KEY,
+                    isHighTouchPollingRateSettingEnabled()).apply();
+        }
+        setHighTouchPollingRateSetting(false);
     }
 
     private void restorePenConstraints() {
@@ -200,10 +208,11 @@ public class PenUtilsService extends Service {
         mRefreshRateRetryCount = 0;
         removeRefreshRateLimit();
 
-        boolean highTouchPollingRateEnabled = LineageSettings.System.getInt(
-                getContentResolver(),
-                LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE, 0) != 0;
-        setHighTouchPollingRate(highTouchPollingRateEnabled);
+        if (mSharedPrefs.contains(SAVED_HIGH_TOUCH_POLLING_KEY)) {
+            boolean enabled = mSharedPrefs.getBoolean(SAVED_HIGH_TOUCH_POLLING_KEY, false);
+            mSharedPrefs.edit().remove(SAVED_HIGH_TOUCH_POLLING_KEY).apply();
+            setHighTouchPollingRateSetting(enabled);
+        }
     }
 
     private void migrateLegacyRefreshRateOverride() {
