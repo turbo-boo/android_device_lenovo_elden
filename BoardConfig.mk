@@ -71,13 +71,10 @@ BOARD_KERNEL_BASE       := 0x00000000
 
 BOARD_KERNEL_CMDLINE := \
     video=vfb:640x400,bpp=32,memsize=3072000 \
+    nosoftlockup \
     console=ttynull \
     qcom_geni_serial.con_enabled=0 \
-    kfence.deferrable=1 \
-    panic=5 \
-    softlockup_panic=1 \
-    hung_task_panic=1 \
-    oops=panic
+    kfence.deferrable=1
 
 BOARD_BOOTCONFIG := \
     androidboot.hardware=qcom \
@@ -86,8 +83,7 @@ BOARD_BOOTCONFIG := \
     androidboot.usbcontroller=a600000.dwc3 \
     androidboot.load_modules_parallel=true \
     androidboot.vendor.qspa=true \
-    androidboot.serialconsole=0 \
-    sysctl.kernel.panic_on_rcu_stall=1
+    androidboot.serialconsole=0
 
 BOARD_KERNEL_IMAGE_NAME := Image
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
