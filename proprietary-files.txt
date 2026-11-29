@@ -2292,10 +2292,6 @@ vendor/bin/qguard
 vendor/etc/init/qguard.rc
 vendor/etc/qguard.json
 
-# QLM
-vendor/bin/qlm-service
-vendor/etc/init/init.qlm-service.rc
-
 # QMI
 system/etc/sysconfig/qti_whitelist.xml
 vendor/bin/irsc_util
