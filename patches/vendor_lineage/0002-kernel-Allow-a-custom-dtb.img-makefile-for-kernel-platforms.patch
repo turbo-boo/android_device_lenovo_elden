@@ -1,4 +1,4 @@
-From c0ba7d4b29ed7d640a0a45918c8c253b5f856c20 Mon Sep 17 00:00:00 2001
+From 7224929bef78001e61ab0a60d34361753cf991d7 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Thu, 15 Oct 2026 10:13:06 +0900
 Subject: [PATCH 2/2] kernel: Allow a custom dtb.img makefile for kernel
@@ -10,10 +10,10 @@ Honour BOARD_CUSTOM_DTBIMG_MK on the kernel platform path as the full kernel bui
  1 file changed, 4 insertions(+)
 
 diff --git a/build/tasks/kernel.mk b/build/tasks/kernel.mk
-index 0b2013c..1ee8add 100644
+index 3e8464e..c604f06 100644
 --- a/build/tasks/kernel.mk
 +++ b/build/tasks/kernel.mk
-@@ -807,6 +807,9 @@ $(TARGET_PREBUILT_INT_KERNEL): $(DEPMOD) $(KERNEL_MODULES_PARTITION_FILE_LIST) $
+@@ -801,6 +801,9 @@ $(TARGET_PREBUILT_INT_KERNEL): $(DEPMOD) $(KERNEL_MODULES_PARTITION_FILE_LIST) $
  	($(call build-image-kernel-modules-lineage,$$vendor_modules,$(KERNEL_MODULES_OUT),$(KERNEL_MODULE_MOUNTPOINT)/,$(KERNEL_DEPMOD_STAGING_DIR),$(BOARD_VENDOR_KERNEL_MODULES_LOAD),,$(KERNEL_MODULES_PARTITION_FILE_LIST),$(SYSTEM_KERNEL_DEPMOD_STAGING_DIR)/lib/modules/0.0/$(SYSTEM_KERNEL_MODULE_MOUNTPOINT)))
  
  ifeq ($(BOARD_INCLUDE_DTB_IN_BOOTIMG),true)
@@ -23,7 +23,7 @@ index 0b2013c..1ee8add 100644
  $(INSTALLED_DTBIMAGE_TARGET): $(TARGET_PREBUILT_INT_KERNEL)
  	@rm -f $@
  	$(hide) if [ -f $(KERNEL_OUT)/dtb.img ]; then \
-@@ -815,6 +818,7 @@ $(INSTALLED_DTBIMAGE_TARGET): $(TARGET_PREBUILT_INT_KERNEL)
+@@ -809,6 +812,7 @@ $(INSTALLED_DTBIMAGE_TARGET): $(TARGET_PREBUILT_INT_KERNEL)
  		$(foreach dtb,$(TARGET_DTB_LIST_WILDCARD),\
  			cat `find $(abspath $(KERNEL_OUT))/$(dir $(dtb)) -maxdepth 1 -type f -name "$(notdir $(dtb)).dtb" | sort` >> $@;) \
  	fi

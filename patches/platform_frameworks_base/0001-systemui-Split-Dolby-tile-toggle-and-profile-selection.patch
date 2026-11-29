@@ -1,4 +1,4 @@
-From c6b3271a2118bf5ab7fae640ea8b182144b5284f Mon Sep 17 00:00:00 2001
+From 449ed910502d426ebb7c48d6047bb1837ddc2184 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 14:56:31 +0900
 Subject: [PATCH] SystemUI: Split Dolby tile toggle and profile selection
@@ -66,7 +66,7 @@ index 3f6de6dc3..68d6a8b0a 100644
  
      @Test
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java b/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java
-index 8642b7164..775d3294a 100644
+index addd4b6bd..6c02f0ac4 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/external/CustomTile.java
 @@ -25,6 +25,7 @@ import android.content.Intent;
@@ -94,7 +94,7 @@ index 8642b7164..775d3294a 100644
  import com.android.systemui.qs.tileimpl.QSTileImpl;
  import com.android.systemui.settings.DisplayTracker;
 +import com.android.systemui.statusbar.phone.SystemUIDialog;
- import com.android.systemui.applocker.AxAppLockerHelper;
+ import com.axion.applocker.AxAppLockerHelper;
  
  import dagger.Lazy;
 @@ -115,6 +120,8 @@ public class CustomTile extends QSTileImpl<State> implements TileChangeListener,
