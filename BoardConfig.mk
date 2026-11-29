@@ -51,6 +51,7 @@ TARGET_USES_UEFI := true
 # Display
 TARGET_SCREEN_DENSITY := 440
 $(call soong_config_set_bool,qtidisplay,prebuilt_composer,true)
+TARGET_USES_VULKAN := true
 
 # Vibrator
 $(call soong_config_set_bool,qti_vibrator,elden_extensions,true)
