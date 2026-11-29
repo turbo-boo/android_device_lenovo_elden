@@ -218,7 +218,3 @@ ro.config.vc_call_vol_steps=11
 
 # WLAN
 wifi.aware.interface=wifi-aware0
-
-# ZRAM
-# Skip the 4GB writeback file when /data would drop below 1.5GB free.
-ro.zram_backing_device_min_free_mb=1536

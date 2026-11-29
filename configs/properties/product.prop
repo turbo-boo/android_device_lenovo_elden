@@ -9,3 +9,9 @@ ro.af.client_heap_size_kbyte=7168
 # phone-xhdpi-6144-dalvik-heap.mk lowers this to 700; restore the AOSP default
 # so cached-but-recent apps survive longer on this 12GB device.
 ro.lmk.medium=800
+
+# ZRAM
+# Read by fs_mgr in init, which rejects this unlabeled property from
+# /vendor/build.prop. Skip the 4GB writeback file when /data would drop below
+# 1.5GB free.
+ro.zram_backing_device_min_free_mb=1536
