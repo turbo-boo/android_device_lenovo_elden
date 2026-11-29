@@ -56,5 +56,11 @@ public class StylusSettingsFragment extends SettingsBasePreferenceFragment imple
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreference, String key) {
+        // The quick settings tile can change the limit while this screen is open.
+        if (STYLUS_REFRESH_RATE_KEY.equals(key)) {
+            ListPreference refreshRatePreference = findPreference(STYLUS_REFRESH_RATE_KEY);
+            refreshRatePreference.setValue(
+                    sharedPreference.getString(STYLUS_REFRESH_RATE_KEY, "120"));
+        }
     }
 }
