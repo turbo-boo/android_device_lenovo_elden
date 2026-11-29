@@ -35,6 +35,7 @@ PRODUCT_MANUFACTURER := LENOVO
 
 PRODUCT_PACKAGES += \
     EldenFrameworkOverlay \
+    EldenLineageSDKOverlay \
     EldenSettingsOverlay \
     EldenSystemUIOverlay
 

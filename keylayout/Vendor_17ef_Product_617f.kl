@@ -1,7 +1,19 @@
-key usage 0x0c0600   PEN_ONE_CLICK
-key usage 0x0c0601   PEN_TWO_CLICK
-key usage 0x0c0602   PEN_THREE_CLICK
-key usage 0x0c0603   PEN_LONG_CLICK
-key usage 0x0c0604   PEN_PRESS_CLICK
-key usage 0x0c0605   PEN_BT_DISCONNECT
+# Lenovo Tab Pen Plus (Bluetooth HID consumer control)
+#
+# The pen classifies presses of its barrel button itself and reports each
+# pattern as a vendor consumer usage once the button is released. Stock maps
+# these to ZUI-only PEN_* keycodes; map them to otherwise unused function keys.
+#
+# 0x0c0600 single press
+# 0x0c0601 double press
+# 0x0c0602 triple press
+# 0x0c0603 long press
+# 0x0c0604 tap the screen while holding the button
+# 0x0c0605 Bluetooth disconnect notice
 
+key usage 0x0c0600   F13
+key usage 0x0c0601   F14
+key usage 0x0c0602   F15
+key usage 0x0c0603   F16
+key usage 0x0c0604   F17
+key usage 0x0c0605   F18

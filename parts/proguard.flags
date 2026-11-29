@@ -2,3 +2,8 @@
 -keep class com.lenovo.settings.sound.dolby.DolbyGeqFragment {
     public <init>();
 }
+
+# Loaded by PhoneWindowManager in system_server through config_deviceKeyHandlerClasses.
+-keep class com.lenovo.settings.peripheral.PenKeyHandler {
+    public <init>(android.content.Context);
+}

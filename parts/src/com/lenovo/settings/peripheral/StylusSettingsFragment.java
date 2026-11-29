@@ -6,8 +6,10 @@
 
 package com.lenovo.settings.peripheral;
 
+import android.content.ContentResolver;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.provider.Settings;
 
 import androidx.preference.ListPreference;
 import androidx.preference.PreferenceManager;
@@ -40,6 +42,19 @@ public class StylusSettingsFragment extends SettingsBasePreferenceFragment imple
                 mStylusPreference.getString(STYLUS_REFRESH_RATE_KEY, "120"));
         refreshRatePreference.setSummaryProvider(
                 ListPreference.SimpleSummaryProvider.getInstance());
+
+        // The pen key handler runs in system_server, so these live in Settings.Secure.
+        ContentResolver resolver = getContext().getContentResolver();
+        for (String key : new String[] {PenButtonActions.KEY_SINGLE, PenButtonActions.KEY_DOUBLE,
+                PenButtonActions.KEY_LONG, PenButtonActions.KEY_PRESS_TAP}) {
+            ListPreference actionPreference = findPreference(key);
+            String action = Settings.Secure.getString(resolver, key);
+            actionPreference.setValue(action != null ? action : PenButtonActions.ACTION_NONE);
+            actionPreference.setSummaryProvider(
+                    ListPreference.SimpleSummaryProvider.getInstance());
+            actionPreference.setOnPreferenceChangeListener((preference, newValue) ->
+                    Settings.Secure.putString(resolver, key, (String) newValue));
+        }
     }
 
     @Override

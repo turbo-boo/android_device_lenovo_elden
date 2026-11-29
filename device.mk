@@ -292,7 +292,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     LenovoParts
 
-# Keylayout
+# Input device configuration
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/keylayout/Vendor_17ef_Product_617f.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/Vendor_17ef_Product_617f.idc \
     $(LOCAL_PATH)/keylayout/Vendor_17ef_Product_617f.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/Vendor_17ef_Product_617f.kl

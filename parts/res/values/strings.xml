@@ -17,6 +17,18 @@
     <string name="stylus_refresh_rate_tile">Stylus Hz limit</string>
     <string name="stylus_refresh_rate_tile_limit">%s Hz</string>
     <string name="stylus_refresh_rate_tile_off">Off</string>
+    <string name="pen_button_title">Pen button</string>
+    <string name="pen_button_single_title">Press once</string>
+    <string name="pen_button_double_title">Press twice</string>
+    <string name="pen_button_long_title">Press and hold</string>
+    <string name="pen_button_press_tap_title">Hold and tap the screen</string>
+    <string name="pen_button_action_none">Do nothing</string>
+    <string name="pen_button_action_screenshot">Take screenshot</string>
+    <string name="pen_button_action_play_pause">Play or pause media</string>
+    <string name="pen_button_action_next_track">Next track</string>
+    <string name="pen_button_action_previous_track">Previous track</string>
+    <string name="pen_button_action_page_down">Next page</string>
+    <string name="pen_button_action_page_up">Previous page</string>
 
     <!-- Charging control -->
     <string name="bypass_qs_tile">Bypass charging</string>

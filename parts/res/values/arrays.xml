@@ -16,6 +16,27 @@
         <item>off</item>
     </string-array>
 
+    <string-array name="pen_button_action_entries">
+        <item>@string/pen_button_action_none</item>
+        <item>@string/pen_button_action_screenshot</item>
+        <item>@string/pen_button_action_play_pause</item>
+        <item>@string/pen_button_action_next_track</item>
+        <item>@string/pen_button_action_previous_track</item>
+        <item>@string/pen_button_action_page_down</item>
+        <item>@string/pen_button_action_page_up</item>
+    </string-array>
+
+    <!-- Values match PenButtonActions.ACTION_* -->
+    <string-array name="pen_button_action_values" translatable="false">
+        <item>none</item>
+        <item>screenshot</item>
+        <item>play_pause</item>
+        <item>next_track</item>
+        <item>previous_track</item>
+        <item>page_down</item>
+        <item>page_up</item>
+    </string-array>
+
     <string-array name="dolby_profile_entries">
         <item>Dynamic</item>
         <item>Movie</item>

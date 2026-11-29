@@ -22,4 +22,38 @@
         android:title="@string/stylus_refresh_rate_title"
         android:summary="@string/stylus_refresh_rate_summary"/>
 
+    <PreferenceCategory
+        android:key="pen_button_category"
+        android:title="@string/pen_button_title">
+
+        <ListPreference
+            android:key="lenovo_pen_button_single_action"
+            android:persistent="false"
+            android:entries="@array/pen_button_action_entries"
+            android:entryValues="@array/pen_button_action_values"
+            android:title="@string/pen_button_single_title"/>
+
+        <ListPreference
+            android:key="lenovo_pen_button_double_action"
+            android:persistent="false"
+            android:entries="@array/pen_button_action_entries"
+            android:entryValues="@array/pen_button_action_values"
+            android:title="@string/pen_button_double_title"/>
+
+        <ListPreference
+            android:key="lenovo_pen_button_long_action"
+            android:persistent="false"
+            android:entries="@array/pen_button_action_entries"
+            android:entryValues="@array/pen_button_action_values"
+            android:title="@string/pen_button_long_title"/>
+
+        <ListPreference
+            android:key="lenovo_pen_button_press_tap_action"
+            android:persistent="false"
+            android:entries="@array/pen_button_action_entries"
+            android:entryValues="@array/pen_button_action_values"
+            android:title="@string/pen_button_press_tap_title"/>
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
