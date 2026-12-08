@@ -122,6 +122,7 @@ qsee_ipc_irq_bridge.ko
 qcom_stats.ko
 eud.ko
 llcc_perfmon.ko
+llcc_heuristics.ko
 boot_stats.ko
 tmecom-intf_dlkm.ko
 qcom_va_minidump.ko
@@ -204,6 +205,7 @@ ddr_cdev.ko
 qti_cpufreq_cdev.ko
 thermal_config.ko
 qti_devfreq_cdev.ko
+gpu_dump_skip_cdev.ko
 qcom_edac.ko
 qcom_lpm.ko
 leds-qcom-lpg.ko
