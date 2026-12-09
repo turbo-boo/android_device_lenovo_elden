@@ -52,6 +52,20 @@ blob_fixups: blob_fixups_user_type = {
             ''
         ),
     (
+        # Enable the firmware fallback before the async vendor module load, so
+        # early remoteproc firmware requests wait for the partition mounts.
+        'vendor/etc/init/hw/init.qti.kernel.rc',
+    ): blob_fixup()
+        .regex_replace(
+            r'\n    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1\n',
+            ''
+        )
+        .regex_replace(
+            r'\n    exec_start gki.modprobe\n',
+            '\n    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1\n'
+            '\n    exec_start gki.modprobe\n'
+        ),
+    (
         # zram (zstd + writeback device) is set up by swapon_all from
         # init.target.rc; the stock script would race it at boot_completed.
         'vendor/bin/init.kernel.post_boot-memory.sh',
