@@ -106,6 +106,8 @@
          cover puts the device to sleep and opening it wakes the device. -->
     <bool name="config_lidControlsSleep">true</bool>
 
+    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
+
     <bool name="config_showNavigationBar">true</bool>
 
     <!-- The touch controller implements the standard Android double-tap wake mode. -->
