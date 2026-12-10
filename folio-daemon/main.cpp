@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include <algorithm>
 #include <android/looper.h>
 #include <android/sensor.h>
 #include <cutils/log.h>
@@ -19,7 +20,7 @@
 #define SENSOR_TYPE 33171002
 
 #define RETRY_LIMIT 120
-#define RETRY_PERIOD 30          // 30 seconds
+#define MAX_RETRY_PERIOD 30      // 30 seconds
 #define WARN_PERIOD (time_t)300  // 5 minutes
 
 /*
@@ -37,6 +38,7 @@ int main(void) {
     ASensorEventQueue* eventQueue = nullptr;
     time_t lastWarn = 0;
     int attemptCount = 0;
+    int retryPeriod = 1;
     int pollEvents = 0;
 
     ALOGI("Started");
@@ -115,7 +117,8 @@ int main(void) {
             lastWarn = now;
         }
 
-        sleep(RETRY_PERIOD);
+        sleep(retryPeriod);
+        retryPeriod = std::min(retryPeriod * 2, MAX_RETRY_PERIOD);
     }
 
     err = ASensorEventQueue_registerSensor(eventQueue, hallSensor, 0, 0);
@@ -139,7 +142,7 @@ int main(void) {
         while (ASensorEventQueue_getEvents(eventQueue, &sensorEvent, 1) > 0) {
             // 0 means closed; 1 means open
             int isClosed = sensorEvent.data[0] > 0.0f ? 0 : 1;
-            struct input_event event;
+            struct input_event event = {};
             event.type = EV_SW;
             event.code = SW_LID;
             event.value = isClosed;
