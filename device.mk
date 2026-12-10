@@ -247,6 +247,7 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 # Power
 $(call add_soong_config_namespace,qtipower)
 $(call add_soong_config_var_value,qtipower,tap_to_wake_node,/proc/gesture_control)
+$(call soong_config_set_bool,qtipower,disable_sustained_performance,true)
 
 PRODUCT_PACKAGES += \
     android.hardware.power-service-qti

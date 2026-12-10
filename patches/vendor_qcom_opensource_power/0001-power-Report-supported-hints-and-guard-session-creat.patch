@@ -1,0 +1,183 @@
+From 25ffd3a897c9ac1d53eaf19890bea8f71e7bc221 Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 19:18:58 +0900
+Subject: [PATCH] power: Report supported hints and guard session creation
+
+Change-Id: Ic44fb99e99dcc9e0e4ff9bd270197d427446e29f
+---
+ Android.bp |  3 ++
+ Power.cpp  | 94 +++++++++++++++++++++++++-----------------------------
+ 2 files changed, 46 insertions(+), 51 deletions(-)
+
+diff --git a/Android.bp b/Android.bp
+index 60c2908..8558e0d 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -33,6 +33,9 @@ cc_binary {
+     }) + select(soong_config_variable("qtipower", "tap_to_wake_node"), {
+         any @ node: ["-DTAP_TO_WAKE_NODE=\"" + node + "\""],
+         default: [],
++    }) + select(soong_config_variable("qtipower", "disable_sustained_performance"), {
++        true: ["-DDISABLE_SUSTAINED_PERFORMANCE"],
++        default: [],
+     }),
+ 
+     srcs: [
+diff --git a/Power.cpp b/Power.cpp
+index 0a46f4c..21d3796 100644
+--- a/Power.cpp
++++ b/Power.cpp
+@@ -110,10 +110,12 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
+         case Mode::INTERACTIVE:
+             setInteractive(enabled);
+             break;
++#ifndef DISABLE_SUSTAINED_PERFORMANCE
+         case Mode::SUSTAINED_PERFORMANCE:
+         case Mode::FIXED_PERFORMANCE:
+-            power_hint(POWER_HINT_SUSTAINED_PERFORMANCE, NULL);
++            power_hint(POWER_HINT_SUSTAINED_PERFORMANCE, enabled ? &enabled : nullptr);
+             break;
++#endif
+         default:
+             LOG(INFO) << "Mode " << static_cast<int32_t>(type) << "Not Supported";
+             break;
+@@ -121,34 +123,34 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
+     return ndk::ScopedAStatus::ok();
+ }
+ 
+-ndk::ScopedAStatus Power::isModeSupported(Mode type, bool* _aidl_return) {
+-    LOG(INFO) << "Power isModeSupported: " << static_cast<int32_t>(type);
++static bool supportsMode(Mode type) {
+ #ifdef MODE_EXT
+-    if (isDeviceSpecificModeSupported(type, _aidl_return)) {
+-        return ndk::ScopedAStatus::ok();
++    bool supported;
++    if (isDeviceSpecificModeSupported(type, &supported)) {
++        return supported;
+     }
+ #endif
+     switch (type) {
+         case Mode::EXPENSIVE_RENDERING:
+-            if (is_expensive_rendering_supported()) {
+-                *_aidl_return = true;
+-            } else {
+-                *_aidl_return = false;
+-            }
+-            break;
++            return is_expensive_rendering_supported();
+ #ifdef TAP_TO_WAKE_NODE
+         case Mode::DOUBLE_TAP_TO_WAKE:
+ #endif
+         case Mode::LAUNCH:
+         case Mode::INTERACTIVE:
++#ifndef DISABLE_SUSTAINED_PERFORMANCE
+         case Mode::SUSTAINED_PERFORMANCE:
+         case Mode::FIXED_PERFORMANCE:
+-            *_aidl_return = true;
+-            break;
++#endif
++            return true;
+         default:
+-            *_aidl_return = false;
+-            break;
++            return false;
+     }
++}
++
++ndk::ScopedAStatus Power::isModeSupported(Mode type, bool* _aidl_return) {
++    LOG(INFO) << "Power isModeSupported: " << static_cast<int32_t>(type);
++    *_aidl_return = supportsMode(type);
+     return ndk::ScopedAStatus::ok();
+ }
+ 
+@@ -167,14 +169,7 @@ ndk::ScopedAStatus Power::setBoost(Boost type, int32_t durationMs) {
+ 
+ ndk::ScopedAStatus Power::isBoostSupported(Boost type, bool* _aidl_return) {
+     LOG(INFO) << "Power isBoostSupported: " << static_cast<int32_t>(type);
+-    switch (type) {
+-        case Boost::INTERACTION:
+-            *_aidl_return = true;
+-            break;
+-        default:
+-            *_aidl_return = false;
+-            break;
+-    }
++    *_aidl_return = type == Boost::INTERACTION;
+     return ndk::ScopedAStatus::ok();
+ }
+ 
+@@ -196,7 +191,9 @@ ndk::ScopedAStatus Power::createHintSessionWithConfig(
+         int32_t tgid, int32_t uid, const std::vector<int32_t>& threadIds, int64_t durationNanos,
+         SessionTag, SessionConfig* config, std::shared_ptr<IPowerHintSession>* _aidl_return) {
+     auto out = createHintSession(tgid, uid, threadIds, durationNanos, _aidl_return);
+-    static_cast<PowerHintSessionImpl*>(_aidl_return->get())->getSessionConfig(config);
++    if (out.isOk() && *_aidl_return) {
++        return static_cast<PowerHintSessionImpl*>(_aidl_return->get())->getSessionConfig(config);
++    }
+     return out;
+ }
+ 
+@@ -226,38 +223,33 @@ ndk::ScopedAStatus Power::getHintSessionPreferredRate(int64_t* outNanoseconds) {
+     return ndk::ScopedAStatus::ok();
+ }
+ 
+-template <class T>
+-constexpr size_t enum_size() {
+-    return static_cast<size_t>(*(ndk::enum_range<T>().end() - 1)) + 1;
+-}
+-
+ template <class E>
+-int64_t bitsForEnum() {
+-    return static_cast<int64_t>(std::bitset<enum_size<E>()>().set().to_ullong());
++static constexpr int64_t supportBit(E feature) {
++    return int64_t{1} << static_cast<int>(feature);
+ }
+ 
+ ndk::ScopedAStatus Power::getSupportInfo(SupportInfo* _aidl_return) {
+     LOG(INFO) << "Power getSupportInfo";
+-    static SupportInfo supportInfo = {.usesSessions = false,
+-                                      .boosts = bitsForEnum<Boost>(),
+-                                      .modes = bitsForEnum<Mode>(),
+-                                      .sessionHints = 0,
+-                                      .sessionModes = 0,
+-                                      .sessionTags = 0,
+-                                      .compositionData =
+-                                              {
+-                                                      .isSupported = false,
+-                                                      .disableGpuFences = false,
+-                                                      .maxBatchSize = 1,
+-                                                      .alwaysBatch = false,
+-                                              },
+-                                      .headroom = {
+-                                              .isCpuSupported = false,
+-                                              .isGpuSupported = false,
+-                                              .cpuMinIntervalMillis = 0,
+-                                              .gpuMinIntervalMillis = 0,
+-                                      }};
+-    *_aidl_return = supportInfo;
++    int64_t modes = 0;
++    for (Mode mode : ndk::enum_range<Mode>()) {
++        if (supportsMode(mode)) {
++            modes |= supportBit(mode);
++        }
++    }
++    *_aidl_return = SupportInfo{
++            .usesSessions = true,
++            .boosts = supportBit(Boost::INTERACTION),
++            .modes = modes,
++            .sessionHints = supportBit(SessionHint::CPU_LOAD_UP) |
++                            supportBit(SessionHint::CPU_LOAD_DOWN) |
++                            supportBit(SessionHint::CPU_LOAD_RESET) |
++                            supportBit(SessionHint::CPU_LOAD_RESUME) |
++                            supportBit(SessionHint::POWER_EFFICIENCY),
++            .sessionModes = 0,  // POWER_EFFICIENCY mode does not apply any scheduling policy.
++            .sessionTags = supportBit(SessionTag::OTHER),
++            .compositionData = {.maxBatchSize = 1},
++            .headroom = {},
++    };
+     return ndk::ScopedAStatus::ok();
+ }
+ 
+-- 
+2.43.0
+
