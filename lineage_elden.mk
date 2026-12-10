@@ -6,7 +6,7 @@
 
 # Inherit from products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
-$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 
 # The device ships Lenovo's Dolby audio processing, which the settings app
 # already exposes (see parts/), so Lineage's AudioFX would be a second sound
@@ -49,6 +49,8 @@ PRODUCT_MODEL := TB322FC
 PRODUCT_MANUFACTURER := LENOVO
 
 PRODUCT_PACKAGES += \
+    CarrierConfig \
+    EmergencyInfo \
     EldenFrameworkOverlay \
     EldenLineageSDKOverlay \
     EldenSettingsOverlay \
