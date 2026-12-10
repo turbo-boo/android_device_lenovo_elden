@@ -266,6 +266,7 @@ PRODUCT_RELEASE_CONFIG_MAPS += $(LOCAL_PATH)/configs/release/release_config_map.
 PRODUCT_PACKAGES += \
     fstab.qcom \
     fstab.zram \
+    init.elden.perf.sh \
     init.recovery.qcom.rc \
     init.target.rc \
     ueventd.qcom.rc    

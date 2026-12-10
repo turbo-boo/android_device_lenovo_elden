@@ -9,3 +9,5 @@ vendor.camera.sn.main                           u:object_r:vendor_camera_prop:s0
 vendor.camera.sn.front                          u:object_r:vendor_camera_prop:s0 exact string
 vendor.main_back.otp_check                      u:object_r:vendor_camera_prop:s0 exact string
 vendor.main_front.otp_check                     u:object_r:vendor_camera_prop:s0 exact string
+
+vendor.elden.perf.boot_lock                     u:object_r:vendor_elden_perf_boot_lock_prop:s0 exact bool

@@ -1,5 +1,5 @@
-# The QTI perf HAL applies a maximum-frequency min-frequency lock to
-# /sys/kernel/msm_performance/parameters/cpu_min_freq while booting and never releases
-# it, which pins every CPU at its highest frequency (perfd's own recorded default is
-# 0:537600 6:844800). elden-perf-unlock in init.target.rc clears that stale lock.
-allow vendor_qti_init_shell vendor_sysfs_msm_perf:file w_file_perms;
+vendor_internal_prop(vendor_elden_perf_boot_lock_prop)
+set_prop(vendor_qti_init_shell, vendor_elden_perf_boot_lock_prop)
+
+allow vendor_qti_init_shell sysfs_devices_system_cpu:dir search;
+allow vendor_qti_init_shell { sysfs_devices_system_cpu vendor_sysfs_msm_perf }:file r_file_perms;

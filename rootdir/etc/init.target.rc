@@ -317,17 +317,16 @@ on property:ro.boot.fingerprint=*
     setprop ro.system_ext.build.fingerprint ${ro.boot.fingerprint}
     setprop ro.bootimage.build.fingerprint ${ro.boot.fingerprint}
 
-# The QTI perf HAL applies a maximum-frequency min-frequency lock to
-# /sys/kernel/msm_performance/parameters/cpu_min_freq and never releases it, which pins
-# every CPU at its highest frequency (perfd's own recorded default is 0:537600
-# 6:844800). A framework client applies the lock shortly after sys.boot_completed, so
-# wait a few seconds before clearing it.
-service elden-perf-unlock /vendor/bin/sh -c "/vendor/bin/sleep 5; echo 0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 > /sys/kernel/msm_performance/parameters/cpu_min_freq"
+# Restart a stuck perf HAL rather than bypassing its active request list.
+service elden-perf-boot-check /vendor/bin/sh /vendor/bin/init.elden.perf.sh
     class late_start
     user root
     group root system
     oneshot
     disabled
 
-on property:sys.boot_completed=1
-    start elden-perf-unlock
+on property:sys.boot_completed=1 && property:vendor.post_boot.parsed=1
+    start elden-perf-boot-check
+
+on property:vendor.elden.perf.boot_lock=1
+    restart perf2-hal-1-0

@@ -36,3 +36,9 @@ prebuilt_etc {
     src: "etc/ueventd.qcom.rc",
     vendor: true,
 }
+
+sh_binary {
+    name: "init.elden.perf.sh",
+    src: "etc/init.elden.perf.sh",
+    vendor: true,
+}
