@@ -228,12 +228,6 @@ on post-fs
     chown system system /sys/devices/system/cpu/cpu7/cpufreq/scaling_governor
     chmod 666 /sys/devices/system/cpu/cpu7/cpufreq/scaling_governor
 
-on property:vendor.display.lcd_density=560
-   setprop dalvik.vm.heapgrowthlimit 256m
-
-on property:vendor.display.lcd_density=640
-   setprop dalvik.vm.heapgrowthlimit 256m
-
 on init && property:ro.boot.mode=charger
     wait_for_prop vendor.all.modules.ready 1
     mount_all /vendor/etc/charger_fw_fstab.qti --early

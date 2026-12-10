@@ -72,6 +72,14 @@ ro.bluetooth.a2dp_offload.supported=true
 ro.vendor.bluetooth.btconfigstore=false
 ro.vendor.dolby.dax.version=DAX3_3.13.0.9_r1
 
+# Dalvik heap
+dalvik.vm.heapstartsize=16m
+dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.5
+dalvik.vm.heapminfree=8m
+dalvik.vm.heapmaxfree=32m
+
 # Camera
 ro.camera.disableJpegR=true
 ro.camera.enableCamera1MaxZsl=1
