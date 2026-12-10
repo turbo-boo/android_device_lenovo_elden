@@ -1975,6 +1975,7 @@ vendor/lib64/vendor.qti.ims.uceaidlservice-V1-ndk.so
 
 # Init
 vendor/bin/init.class_main.sh
+vendor/bin/init.mdm.sh
 vendor/bin/init.qcom.class_core.sh
 vendor/bin/init.qcom.early_boot.sh
 vendor/bin/init.qcom.post_boot.sh
