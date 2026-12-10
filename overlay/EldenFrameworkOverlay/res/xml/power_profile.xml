@@ -12,6 +12,8 @@
         <value>6</value>
         <value>2</value>
     </array>
+    <item name="cpu.cluster_power.cluster0">0</item>
+    <item name="cpu.cluster_power.cluster1">0</item>
     <array name="cpu.core_speeds.cluster0">
         <value>384000</value>
         <value>556800</value>
@@ -83,8 +85,6 @@
         <value>472</value>
         <value>513</value>
         <value>569</value>
-        <value>613</value>
-        <value>685</value>
     </array>
     <item name="cpu.active">32.56</item>
     <item name="cpu.idle">8.5</item>
