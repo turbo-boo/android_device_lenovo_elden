@@ -1,0 +1,8 @@
+# Trade-in mode locks adb on an unprovisioned device to the trade-in
+# commands, which gets in the way of bring-up after every data wipe.
+flag_value {
+  package: "com.android.tradeinmode.flags"
+  name: "enable_trade_in_mode"
+  state: DISABLED
+  permission: READ_ONLY
+}

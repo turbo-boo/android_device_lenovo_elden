@@ -1,0 +1,3 @@
+name: "cp2a"
+# This tree is a Soong namespace, so the value set must be fully qualified.
+aconfig_value_sets: "//device/lenovo/elden:aconfig_value_set-lenovo_elden-cp2a"
