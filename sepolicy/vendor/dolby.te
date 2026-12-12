@@ -4,12 +4,12 @@ init_daemon_domain(vendor_dolby_dms)
 binder_call(vendor_dolby_dms, servicemanager)
 add_service(vendor_dolby_dms, hal_aidl_dms_service)
 
-binder_call(platform_app, vendor_dolby_dms)
-# DaxService receives DMS callbacks while running in platform_app.
-allow vendor_dolby_dms platform_app:binder call;
+binder_call(platform_app_all, vendor_dolby_dms)
+# DaxService receives DMS callbacks while running in platform_app_36.
+allow vendor_dolby_dms platform_app_all:binder call;
 binder_call(hal_audio_default, vendor_dolby_dms)
 binder_call(mediacodec, vendor_dolby_dms)
-allow { platform_app hal_audio_default mediacodec } hal_aidl_dms_service:service_manager find;
+allow { platform_app_all hal_audio_default mediacodec } hal_aidl_dms_service:service_manager find;
 binder_call(vendor_dolby_dms, hal_audio_default)
 allow vendor_dolby_dms vendor_dms_data_file:dir create_dir_perms;
 allow vendor_dolby_dms vendor_dms_data_file:file create_file_perms;
@@ -24,10 +24,10 @@ init_daemon_domain(vendor_dolby_dvs)
 binder_call(vendor_dolby_dvs, servicemanager)
 add_service(vendor_dolby_dvs, dvs_aidl_service)
 
-binder_call(platform_app, vendor_dolby_dvs)
+binder_call(platform_app_all, vendor_dolby_dvs)
 binder_call(system_app, vendor_dolby_dvs)
 binder_call(mediacodec, vendor_dolby_dvs)
-allow { platform_app system_app mediacodec } dvs_aidl_service:service_manager find;
+allow { platform_app_all system_app mediacodec } dvs_aidl_service:service_manager find;
 
 binder_call(vendor_dolby_dvs, system_server)
 allow vendor_dolby_dvs fwk_sensor_hwservice:hwservice_manager find;
