@@ -1,4 +1,0 @@
-name: "bp4a"
-inherits: "bp3a"
-# This tree is a Soong namespace, so the value set must be fully qualified.
-aconfig_value_sets: "//device/lenovo/elden:aconfig_value_set-lenovo_elden-bp4a"

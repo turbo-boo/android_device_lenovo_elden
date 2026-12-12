@@ -3,6 +3,13 @@ ro.audio.ihaladaptervendorextension_enabled=true
 
 # Bluetooth LE Audio (the QTI Bluetooth audio HAL only provides the hardware offload session)
 ro.bluetooth.leaudio_offload.supported=true
+# Some LE Audio earbuds advertise EATT but never answer ATT Read Multiple
+# Variable Length Requests, so the initial ASE read stalls and LE Audio never
+# connects. Use single characteristic reads.
+bluetooth.gatt.read_multiple_variable.enabled=false
+# The WCN firmware crashes (Hardware Error 0x0f) on an LE Subrate Request for
+# an LE Audio link; stock never sends one.
+bluetooth.le_audio.connection_subrating.enabled=false
 
 # DPM
 persist.vendor.dpm.vndr.feature=11
