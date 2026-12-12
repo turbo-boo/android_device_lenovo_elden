@@ -75,6 +75,15 @@ blob_fixups: blob_fixups_user_type = {
             '\n'
         ),
     (
+        # libbinder on Android 17 reads its boot tokens through stdio, which
+        # these services do after they enter their seccomp sandbox.
+        'vendor/etc/seccomp_policy/qesdksec.policy',
+        'vendor/etc/seccomp_policy/qsap_qapeservice.policy',
+        'vendor/etc/seccomp_policy/qsap_voiceui.policy',
+        'vendor/etc/seccomp_policy/syshealthmon.policy',
+    ): blob_fixup()
+        .add_line_if_missing('lseek: 1'),
+    (
         # The tablet has no FM radio, but the stock HAL configuration exposes
         # an attached FM tuner input. Apps that list input devices (Google
         # Recorder) offer it as an external microphone, pick it by default
