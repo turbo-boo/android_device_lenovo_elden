@@ -1,7 +1,7 @@
-From e917f45997da44c0634f843bdc6c7c247082e6a1 Mon Sep 17 00:00:00 2001
+From 5990c3e76b8f8524fc414ffbcb4739411ae6cfa5 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Tue, 8 Sep 2026 01:57:11 +0900
-Subject: [PATCH] audio: Propagate the output handle to effects on chain
+Subject: [PATCH 2/2] audio: Propagate the output handle to effects on chain
  migration
 
 EFFECT_CMD_OFFLOAD also carries the output handle that vendor effects use
@@ -68,10 +68,10 @@ index f719d97..963c585 100644
  }
  
 diff --git a/services/audioflinger/Effects.cpp b/services/audioflinger/Effects.cpp
-index b312969..447d8c1 100644
+index fdffd48..33b801e 100644
 --- a/services/audioflinger/Effects.cpp
 +++ b/services/audioflinger/Effects.cpp
-@@ -1533,7 +1533,9 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
+@@ -1530,7 +1530,9 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
          return mStatus;
      }
      status_t status = NO_ERROR;
@@ -82,7 +82,7 @@ index b312969..447d8c1 100644
          status_t cmdStatus;
          uint32_t size = sizeof(status_t);
          effect_offload_param_t cmd;
-@@ -1549,11 +1551,6 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
+@@ -1546,11 +1548,6 @@ status_t EffectModule::setOffloaded_l(bool offloaded, audio_io_handle_t io)
              status = cmdStatus;
          }
          mOffloaded = (status == NO_ERROR) ? offloaded : false;
@@ -94,7 +94,7 @@ index b312969..447d8c1 100644
      }
      ALOGV("%s offloaded %d io %d status %d", __func__, offloaded, io, status);
      return status;
-@@ -3097,7 +3094,20 @@ void EffectChain::setThread(const sp<IAfThreadBase>& thread)
+@@ -3116,7 +3113,20 @@ void EffectChain::setThread(const sp<IAfThreadBase>& thread)
                  thread->frameCount();
      }
      audio_utils::lock_guard _l(mutex());
