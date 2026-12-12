@@ -1,3 +1,7 @@
 # /proc/support_pen: written by LenovoParts (system_app) and the vendor
 # touchscreen HAL, so the type must be visible to vendor policy.
 type proc_pen, proc_type, fs_type;
+
+# Stylus battery reported by the touch controller (nvt-pen-battery); the
+# vendor health HAL reads it to skip the device-scoped supply.
+type sysfs_pen_battery, fs_type, sysfs_type;
