@@ -1,4 +1,4 @@
-From af4030cb76e191e38d27dc375e6f648459b50804 Mon Sep 17 00:00:00 2001
+From 75ea8aa39ef9b4c439a5341e2cb73659b1d43258 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 15:07:21 +0900
 Subject: [PATCH] display: Allow selecting a prebuilt composer
@@ -11,7 +11,7 @@ Change-Id: I06b7c027073e78c9cf4012f19bb8623407c7bf19
  1 file changed, 4 insertions(+)
 
 diff --git a/composer/Android.bp b/composer/Android.bp
-index f6d5e3e..0e87915 100644
+index 2da4eaa..49a984d 100644
 --- a/composer/Android.bp
 +++ b/composer/Android.bp
 @@ -79,6 +79,10 @@ cc_defaults {

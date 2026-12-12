@@ -1,4 +1,4 @@
-From 14c2fafb83424cd9baec325853ec0d7afde1e1f4 Mon Sep 17 00:00:00 2001
+From b50b4a3e2c9a4ff1d4bdbc5f0d8ab0f3a5d22046 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Wed, 2 Sep 2026 17:56:00 +0900
 Subject: [PATCH] PAL: Fix the ChargerListener epoll header conflict

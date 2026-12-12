@@ -1,4 +1,4 @@
-From 00307b1885ac9fb27859042b3381403b5e56ff72 Mon Sep 17 00:00:00 2001
+From 4dc715f235cedf3eae729c63ef77490d9d336632 Mon Sep 17 00:00:00 2001
 From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
 Date: Sun, 23 Aug 2026 13:30:11 +0900
 Subject: [PATCH] MediaProvider: Allow audio album art file URI access
