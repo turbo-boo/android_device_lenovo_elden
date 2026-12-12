@@ -183,10 +183,10 @@ blob_fixups: blob_fixups_user_type = {
         # which is shipped under a _stock SONAME because Soong provides a
         # same-named module.
         #
-        # This prebuilt was built against the V4 session library and calls
-        # BluetoothAudioSession::IsSessionReady() with no argument, which the
-        # platform library no longer has. hardware/lenovo provides that one
-        # symbol in a shim of its own.
+        # This prebuilt was built against the V4 session library, whose types
+        # it passes by value. The platform library now uses V6, which changes
+        # their layout, so it uses hardware/lenovo's V5 copy of the session
+        # library instead.
         'vendor/lib64/libaudioserviceexampleimpl.so',
     ): blob_fixup()
         .replace_needed(
@@ -199,6 +199,9 @@ blob_fixups: blob_fixups_user_type = {
         )
         .add_needed(
             'libbluetooth_audio_session_aidl_lenovo.so'
+        )
+        .remove_needed(
+            'libbluetooth_audio_session_aidl.so'
         ),
     (
         'vendor/lib64/hw/libaudiocorehal.default.so',
