@@ -1,0 +1,97 @@
+From fb8b9e0d5aedc462be111b9c1fe67c342b69c58e Mon Sep 17 00:00:00 2001
+From: turbo-boo <59400127+turbo-boo@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 04:31:01 +0900
+Subject: [PATCH] leaudio: Make multi-read and connection subrating switchable
+
+Android 16 gated ATT Read Multiple Variable Length reads and automatic LE
+Audio connection subrating behind aconfig flags, which devices could turn
+off. Both flags are gone now, so add system properties with the same
+effect. They default to enabled:
+
+  bluetooth.gatt.read_multiple_variable.enabled
+  bluetooth.le_audio.connection_subrating.enabled
+---
+ system/bta/le_audio/client.cc           | 4 +++-
+ system/bta/le_audio/devices.cc          | 4 ++++
+ system/bta/vcp/vcp_controller_device.cc | 7 +++++--
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/system/bta/le_audio/client.cc b/system/bta/le_audio/client.cc
+index 8ba2f97..d11010b 100644
+--- a/system/bta/le_audio/client.cc
++++ b/system/bta/le_audio/client.cc
+@@ -634,6 +634,7 @@ public:
+   void AseInitialStateReadRequest(LeAudioDevice* leAudioDevice) {
+     int ases_num = leAudioDevice->ases_.size();
+     bool is_multiread_expected =
++            osi_property_get_bool(kReadMultipleVariable, true) &&
+             gatt_profile_get_eatt_support_by_conn_id(leAudioDevice->conn_id_) && ases_num > 1;
+ 
+     void* notify_flag_ptr = NULL;
+@@ -2924,7 +2925,7 @@ public:
+      *    it can change very often which, as we observed, might lead to not being sent by
+      *    remote devices
+      */
+-    if (!is_eatt_supported) {
++    if (!is_eatt_supported || !osi_property_get_bool(kReadMultipleVariable, true)) {
+       BtaGattQueue::ReadCharacteristic(leAudioDevice->conn_id_,
+                                        leAudioDevice->audio_avail_hdls_.val_hdl,
+                                        OnGattReadRspStatic, NULL);
+@@ -6865,6 +6866,7 @@ private:
+ 
+   static constexpr char kNotifyUpperLayerAboutGroupBeingInIdleDuringCall[] =
+           "persist.bluetooth.leaudio.notify.idle.during.call";
++  static constexpr char kReadMultipleVariable[] = "bluetooth.gatt.read_multiple_variable.enabled";
+ 
+   static constexpr uint16_t kBapMinimumAttMtu = 64;
+ 
+diff --git a/system/bta/le_audio/devices.cc b/system/bta/le_audio/devices.cc
+index 87aa01c..85e7ff0 100644
+--- a/system/bta/le_audio/devices.cc
++++ b/system/bta/le_audio/devices.cc
+@@ -1480,6 +1480,10 @@ void LeAudioDevice::StartLinkQualityReports(uint16_t cis_handle) {
+ }
+ 
+ void LeAudioDevice::StartConnSubrate() {
++  if (!osi_property_get_bool("bluetooth.le_audio.connection_subrating.enabled", true)) {
++    return;
++  }
++
+   log::verbose(
+           " Subrate flag enabled. local conrtoller - {}, {}: remote controller - {}, remote host - "
+           "{}",
+diff --git a/system/bta/vcp/vcp_controller_device.cc b/system/bta/vcp/vcp_controller_device.cc
+index e7a8b97..4cf839d 100644
+--- a/system/bta/vcp/vcp_controller_device.cc
++++ b/system/bta/vcp/vcp_controller_device.cc
+@@ -33,6 +33,7 @@
+ #include "bta/include/bta_gatt_queue.h"
+ #include "bta/vcp/vcp_controller_devices.h"
+ #include "gatt/database.h"
++#include "osi/include/properties.h"
+ #include "stack/btm/btm_sec.h"
+ #include "stack/gatt/gatt_int.h"
+ #include "stack/include/bt_types.h"
+@@ -426,7 +427,9 @@ void VolumeControllerDevice::EnqueueRemainingRequests(tGATT_IF /*gatt_if*/,
+                                                       GATT_READ_OP_CB chrc_read_cb,
+                                                       GATT_READ_MULTI_OP_CB chrc_multi_read_cb,
+                                                       GATT_WRITE_OP_CB /*cccd_write_cb*/) {
+-  const auto is_eatt_supported = gatt_profile_get_eatt_support_by_conn_id(connection_id);
++  const auto use_read_multiple =
++          gatt_profile_get_eatt_support_by_conn_id(connection_id) &&
++          osi_property_get_bool("bluetooth.gatt.read_multiple_variable.enabled", true);
+ 
+   /* List of handles to the attributes having known and fixed-size values to read using the
+    * ATT_READ_MULTIPLE_REQ. The `.second` component contains 2 octets for the length + the actual
+@@ -458,7 +461,7 @@ void VolumeControllerDevice::EnqueueRemainingRequests(tGATT_IF /*gatt_if*/,
+   log::debug("{}, number of variable-size attribute handles={}", address,
+              handles_to_read_variable_length.size());
+ 
+-  if (is_eatt_supported) {
++  if (use_read_multiple) {
+     const size_t payload_limit = this->mtu_ - 1;
+ 
+     auto pair_it = handles_to_read.begin();
+-- 
+2.43.0
+
