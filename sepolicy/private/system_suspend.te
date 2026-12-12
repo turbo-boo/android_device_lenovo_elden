@@ -1,0 +1,2 @@
+# Wakeup stats of the stylus battery's power_supply node.
+r_dir_file(system_suspend, sysfs_pen_battery)
