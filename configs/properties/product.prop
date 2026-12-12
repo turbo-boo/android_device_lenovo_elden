@@ -5,6 +5,9 @@ audio.offload.min.duration.secs=30
 audio.offload.video=true
 ro.af.client_heap_size_kbyte=7168
 
+# Remote key provisioning (KeyMint attestation keys), as on stock
+remote_provisioning.hostname=remoteprovisioning.googleapis.com
+
 # ZRAM
 # Read by fs_mgr in init, which rejects this unlabeled property from
 # /vendor/build.prop. Skip the 4GB writeback file when /data would drop below
